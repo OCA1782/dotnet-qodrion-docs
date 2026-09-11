@@ -39,3 +39,27 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+---
+
+## Sonuç (2026-09-11)
+
+Durum: **VERIFIED**
+
+### Oluşturulanlar
+- `Analyzers/DockerfileAnalyzer.cs`: satır bazlı basit parser; yalnızca
+  son `FROM` stage'i (runtime) değerlendirir.
+
+### Doğrulama sonuçları
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| 1. `USER` yok → SEC-001 | ✅ VERIFIED | `MissingUser_ProducesRootUserFinding` |
+| 2. `HEALTHCHECK` yok → SEC-002 | ✅ VERIFIED | `MissingHealthcheck_ProducesFinding` |
+| 3. `:latest` → SEC-003 | ✅ VERIFIED | `LatestTag_ProducesFinding` |
+| 4. Temiz (USER+HEALTHCHECK+sabit tag) çok-aşamalı Dockerfile → finding yok | ✅ VERIFIED | `WellFormedDockerfile_ProducesNoFindings` |
+
+### Test özeti (kümülatif)
+`dotnet test` (tüm solution) → **61 Passed**, 0 Failed (15 Api + 46 Worker).
+
+### Sonraki görev
+QODR-0019 (TestDiscoveryAnalyzer) — Sprint 2'nin son alt görevi.
