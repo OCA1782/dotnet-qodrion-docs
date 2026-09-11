@@ -57,3 +57,36 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+---
+
+## Sonuç (2026-09-11)
+
+Durum: **VERIFIED**
+
+### Oluşturulanlar
+- `Auth/Policies.cs` — `AdminOnly` authorization policy (`RequireRole(Admin)`).
+- `Users/Dtos.cs`, `Users/UserEndpoints.cs`:
+  - `GET /api/users` (Admin only) — liste.
+  - `POST /api/users` (Admin only) — kullanıcı oluşturma (rol string olarak
+    alınır, `Enum.TryParse` ile doğrulanır; geçersiz rolde `400`).
+  - `PATCH /api/users/{id}/role` (Admin only).
+  - `PATCH /api/users/{id}/status` (Admin only).
+- Audit log entegrasyon noktaları `// TODO(QODR-0010)` yorumlarıyla
+  işaretlendi (QODR-0010'da gerçek `IAuditLogger` ile doldurulacak).
+
+### Doğrulama sonuçları
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| 1. Admin olmayan `/api/users`'a 403 alır | ✅ VERIFIED | `NonAdmin_CannotAccessUserManagement` testi |
+| 2. Admin kullanıcı oluşturabilir, rol/durum değiştirebilir | ✅ VERIFIED | `Admin_CanCreateAndListUsers` testi |
+| 3. Deaktive kullanıcı login olamaz | ✅ VERIFIED | `DeactivatedUser_CannotLogin` testi (QODR-0005'teki login kontrolü zaten bunu sağlıyordu; bu testte uçtan uca doğrulandı) |
+| 4. Yetkisiz/yetkili testleri mevcut | ✅ VERIFIED | 4 yeni test + mevcut 3 test = toplam 7, hepsi geçti |
+
+Ek: `Unauthenticated_GetsUnauthorized` testi — token olmadan `/api/users`
+çağrısının `401` (403 değil) döndüğünü doğrular; ASP.NET Core'un
+authentication/authorization sıralamasının doğru çalıştığının kanıtı.
+
+### Sonraki görev
+QODR-0010 (Audit log temeli) — plandaki sıraya göre bir sonraki adım;
+bu görevdeki TODO'ları da dolduracak.
