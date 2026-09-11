@@ -54,3 +54,38 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+---
+
+## Sonuç (2026-09-11)
+
+Durum: **VERIFIED**
+
+### Oluşturulanlar
+- `Analyzers/LegacyDotNetAnalyzer.cs`: klasik `TargetFrameworkVersion`
+  (v4.0-v4.8.1) ve SDK-style `TargetFramework(s)` (net5.0..net10.0+,
+  netcoreapp2.x/3.1) lifecycle sınıflandırması; `.svc`/WCF referansı ve
+  `.aspx` deseni tespiti.
+- Lifecycle registry v6.1 bölüm 6'daki tarihlerle birebir: v4.0-4.6.1 →
+  Critical EOL; v4.6.2-4.8.1 → destekli-ama-legacy (finding yok);
+  netcoreapp2.x/3.1 ve net5-7 → Critical EOL; net8/9 → Medium
+  "yakında EOL" (doküman tarihi 2026-09-11 itibarıyla ~2 ay kaldı); net10+
+  → finding yok.
+
+### Doğrulama sonuçları
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| 1. .NET Framework 4.0 → Critical EOL | ✅ VERIFIED | `ClassicFramework40_ProducesCriticalEolFinding` |
+| 2. `.svc` → WCF pattern | ✅ VERIFIED | `SvcFile_ProducesWcfPatternFinding` |
+| 3. `.aspx` → WebForms pattern (High) | ✅ VERIFIED | `AspxFile_ProducesWebFormsPatternFinding` |
+| 4. Modern SDK (net10) → hiçbir finding yok | ✅ VERIFIED | `Net10_ModernLts_NoEolFinding` |
+| Ek: v4.8 (destekli-legacy) → EOL finding yok | ✅ VERIFIED | `ClassicFramework48_SupportedButLegacy_NoEolFinding` |
+| Ek: net8 (yakın-EOL) → Medium finding | ✅ VERIFIED | `Net8_NearEol_ProducesMediumFinding` |
+
+Tüm 6 test ilk çalıştırmada geçti (hata bulunmadı).
+
+### Test özeti (kümülatif)
+`dotnet test` (tüm solution) → **51 Passed**, 0 Failed (15 Api + 36 Worker).
+
+### Sonraki görev
+QODR-0017 (RoslynArchitectureAnalyzer) — Sprint 2'nin en karmaşık analyzer'ı.
