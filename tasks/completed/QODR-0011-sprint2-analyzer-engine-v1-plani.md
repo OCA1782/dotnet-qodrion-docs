@@ -31,14 +31,14 @@ kapsamı MVP-disiplinli tutar (YAGNI).
 
 | # | Task ID | Başlık | Öncelik | Bağımlılık | Durum |
 |---|---|---|---|---|---|
-| 1 | QODR-0012 | Analyzer Adapter Contract + Canonical Finding şeması + Rule Catalog verisi | P0 | Sprint 1 | backlog |
-| 2 | QODR-0013 | GitleaksSecretScanner (secret/token/password tespiti) | P0 | QODR-0012 | backlog |
-| 3 | QODR-0014 | ConfigSecurityAnalyzer (connection string, debug flag, CORS) | P0 | QODR-0012 | backlog |
-| 4 | QODR-0015 | NuGetDependencyAnalyzer (packages.config/PackageReference envanteri) | P0 | QODR-0012 | backlog |
-| 5 | QODR-0016 | LegacyDotNetAnalyzer (EOL, WCF, WebForms, QD-LEGACY-*) | P0 | QODR-0012 | backlog |
-| 6 | QODR-0017 | RoslynArchitectureAnalyzer (katman ihlali, circular reference) | P0 | QODR-0012 | backlog |
-| 7 | QODR-0018 | DockerfileAnalyzer (root user, healthcheck, :latest) | P1 | QODR-0012 | backlog |
-| 8 | QODR-0019 | TestDiscoveryAnalyzer (test projesi/framework tespiti) | P1 | QODR-0012 | backlog |
+| 1 | QODR-0012 | Analyzer Adapter Contract + Canonical Finding şeması + Rule Catalog verisi | P0 | Sprint 1 | completed |
+| 2 | QODR-0013 | GitleaksSecretScanner (secret/token/password tespiti) | P0 | QODR-0012 | completed |
+| 3 | QODR-0014 | ConfigSecurityAnalyzer (connection string, debug flag, CORS) | P0 | QODR-0012 | completed |
+| 4 | QODR-0015 | NuGetDependencyAnalyzer (packages.config/PackageReference envanteri) | P0 | QODR-0012 | completed |
+| 5 | QODR-0016 | LegacyDotNetAnalyzer (EOL, WCF, WebForms, QD-LEGACY-*) | P0 | QODR-0012 | completed |
+| 6 | QODR-0017 | RoslynArchitectureAnalyzer (katman ihlali, circular reference) | P0 | QODR-0012 | completed |
+| 7 | QODR-0018 | DockerfileAnalyzer (root user, healthcheck, :latest) | P1 | QODR-0012 | completed |
+| 8 | QODR-0019 | TestDiscoveryAnalyzer (test projesi/framework tespiti) | P1 | QODR-0012 | completed |
 
 Önerilen çalışma sırası: **0012 → (0013, 0014, 0015, 0016 paralel
 düşünülebilir ama tek session bir görev ilkesi gereği sırayla) → 0017 →
@@ -100,3 +100,35 @@ düşünülebilir ama tek session bir görev ilkesi gereği sırayla) → 0017 �
 ### Not
 Bu plan dosyası bir indekstir; her alt görev kendi `QODR-00XX` dosyasında
 detaylandırılmıştır (`tasks/backlog/`).
+
+---
+
+## Sonuç (2026-09-11)
+
+Durum: **completed** — Sprint 2'nin 8 alt görevinin (5 P0 + 2 P1 + 1 temel)
+tamamı tamamlandı.
+
+### Kümülatif sonuç
+- **5 analyzer** implemente edildi: GitleaksSecretScanner,
+  ConfigSecurityAnalyzer, NuGetDependencyAnalyzer, LegacyDotNetAnalyzer,
+  RoslynArchitectureAnalyzer (P0) + DockerfileAnalyzer, TestDiscoveryAnalyzer (P1).
+- **45 kural** rule catalog'da tanımlı (Architecture 5, Security 5,
+  Config/Dependency 5, Legacy 5, Docker/CI 5 — ConfigDependency kategorisi
+  altında DEP-001/002 dahil — ve Test 3).
+- `dotnet test` (tüm solution) → **65 Passed**, 0 Failed (15 Api + 50 Worker).
+- v6.1 Sprint 2 DoD'si ("en az 15 kural fixture testi geçer") **4 kattan
+  fazla aşıldı**.
+- Üç teknik ön-karar (syntax-tree tabanlı Roslyn analiz, dahili secret
+  regex'leri, statik outdated/vulnerable paket listesi) planlandığı gibi
+  uygulandı ve hiçbiri implementasyon sırasında sorun çıkarmadı.
+
+### Bilinen sınırlar (bilinçli MVP kararları, ileride derinleştirilebilir)
+- Semantic model / tip çözümlemesi yok (yalnızca syntax-tree + isim/yol
+  heuristiği).
+- Vulnerable/outdated paket listeleri küçük ve örnek niteliğinde (gerçek
+  NVD/NuGet Advisory entegrasyonu roadmap'te).
+- Analyzer'lar henüz bir `ScanRun`/DB'ye bağlı değil (Sprint 3'ün konusu).
+
+### Sonraki adım
+Kullanıcının Sprint 1'in açık risklerini (Podman/Node.js) doğrulaması,
+ardından Sprint 3 (Finding & Risk Engine) planlaması.
