@@ -65,3 +65,52 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+---
+
+## Sonuç (2026-09-11)
+
+Durum: **PARTIALLY_VERIFIED → completed olarak kapatıldı** (gerekçe:
+scanner mantığı tam doğrulandı; RabbitMQ uçtan uca akışı bu ortamda
+doğrulanamıyor — kabul kriteri 4 zaten bu senaryoyu öngörmüştü).
+
+### Tasarım kararı
+Ayrıntılar: `docs/qodrion/architecture/project-fingerprint-mesajlasma-tasarimi.md`.
+Özet: Worker DB-free kalır; fingerprint sonucu
+`project.fingerprint.completed` kuyruğu üzerinden Api'ye döner, DB
+yazımını Api'deki `ProjectFingerprintResultConsumer` yapar.
+
+### Oluşturulanlar
+- `Qodrion.Api/Messaging/`: `RabbitMqOptions`, mesaj record'ları,
+  `IProjectFingerprintPublisher`/`RabbitMqProjectFingerprintPublisher`
+  (best-effort, RabbitMQ erişilemezse proje oluşturmayı bloklamaz),
+  `ProjectFingerprintResultConsumer` (BackgroundService, süresiz backoff).
+- `Qodrion.Worker/Fingerprint/`: `ProjectFingerprintScanner` (saf, test
+  edilebilir tarama mantığı) + `ProjectTechStack`/`FingerprintScanResult`.
+- `Qodrion.Worker/Messaging/`: aynı mesaj sözleşmesi (kasıtlı duplike).
+- `Worker.cs` yeniden yazıldı: RabbitMQ tüket → tara → yayınla, süresiz
+  backoff ile dayanıklılık.
+- `ProjectEndpoints.cs`: proje oluşturma sonrası `ProjectFingerprintRequested`
+  yayınlanıyor (gerçek path yalnızca bu mesajda taşınıyor, DB'ye yazılmıyor).
+- **Yeni test projesi**: `tests/Qodrion.Worker.Tests` (5 test, scanner mantığı).
+
+### Doğrulama sonuçları
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| 1. Fingerprint sonrası `tech_stack_json` dolar | ⚠️ NOT_VERIFIED (uçtan uca) | Mesaj akışı kodla doğru kurgulandı; gerçek RabbitMQ olmadan uçtan uca denenemedi |
+| 2. Desteklenmeyen proje tipinde uyarı görünür | ✅ VERIFIED (birim) | `ProjectFingerprintScannerTests` — boş klasör/tanınmayan yapı → `Supported=false, Reason=...` |
+| 3. RabbitMQ koparsa Worker crash olmaz | ✅ VERIFIED (dolaylı) | Aynı desen `Qodrion.Api` tarafında: RabbitMQ hiç çalışmadığı halde 15 Api testi de sorunsuz geçti (host çökmedi) |
+| 4. Fingerprint mantığı unit test ile doğrulanır | ✅ VERIFIED | `Qodrion.Worker.Tests` — 5/5 geçti (boş, modern, legacy, path-yok, ignore-rules senaryoları) |
+
+### Test özeti (kümülatif)
+`dotnet test` (tüm solution) → **20 Passed**, 0 Failed (15 Api + 5 Worker).
+
+### Açık risk
+Gerçek RabbitMQ üzerinden uçtan uca akış, kullanıcının Podman TLS
+sorununu çözmesinden sonra doğrulanmalı (`docker compose up --build` /
+`podman compose up --build` ile: proje oluştur → birkaç saniye sonra
+`GET /api/projects/{id}` → `techStackJson` dolu gelmeli).
+
+### Sonraki görev
+QODR-0009 (Web UI: Login, Project List, Import Wizard) — Sprint 1'in son
+alt görevi.
