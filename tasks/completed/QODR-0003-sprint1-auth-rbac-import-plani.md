@@ -22,13 +22,13 @@ stack fingerprint çıkarma.
 
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
-| 1 | QODR-0004 | Data katmanı: EF Core + Tenant/User/Project + ilk migration | Sprint 0 | backlog |
-| 2 | QODR-0005 | Auth: first admin setup, login/logout, password hashing | QODR-0004 | backlog |
-| 3 | QODR-0006 | RBAC: rol enum'u, authorization policy'leri, user yönetim API | QODR-0005 | backlog |
-| 4 | QODR-0007 | Project Import API (POST/GET /api/projects) | QODR-0004 | backlog |
-| 5 | QODR-0008 | ProjectFingerprintJob (Worker + RabbitMQ mesajlaşma) | QODR-0007 | backlog |
-| 6 | QODR-0009 | Web UI: Login, Project List/Dashboard, Import Wizard | QODR-0006, QODR-0007 | backlog |
-| 7 | QODR-0010 | Audit log temeli (AuditLog tablosu + ilk event'ler) | QODR-0004 | backlog |
+| 1 | QODR-0004 | Data katmanı: EF Core + Tenant/User/Project + ilk migration | Sprint 0 | completed |
+| 2 | QODR-0005 | Auth: first admin setup, login/logout, password hashing | QODR-0004 | completed |
+| 3 | QODR-0006 | RBAC: rol enum'u, authorization policy'leri, user yönetim API | QODR-0005 | completed |
+| 4 | QODR-0007 | Project Import API (POST/GET /api/projects) | QODR-0004 | completed |
+| 5 | QODR-0008 | ProjectFingerprintJob (Worker + RabbitMQ mesajlaşma) | QODR-0007 | completed |
+| 6 | QODR-0009 | Web UI: Login, Project List/Dashboard, Import Wizard | QODR-0006, QODR-0007 | completed |
+| 7 | QODR-0010 | Audit log temeli (AuditLog tablosu + ilk event'ler) | QODR-0004 | completed |
 
 Önerilen çalışma sırası: **0004 → 0005 → 0006 → 0010 → 0007 → 0008 → 0009**
 (Audit log, kullanıcı/proje işlemlerinden event üreteceği için data +
@@ -73,3 +73,29 @@ tutarlı olur.)
 Bu plan dosyası bir indekstir; her alt görev kendi `QODR-00XX` dosyasında
 detaylandırılmıştır (`tasks/backlog/`). Bir alt görev başladığında ilgili
 dosya `tasks/active/`'a taşınır; bittiğinde `tasks/completed/`'a.
+
+---
+
+## Sonuç (2026-09-11)
+
+Durum: **completed** — Sprint 1'in 7 alt görevinin tamamı tamamlandı.
+
+### Kümülatif doğrulama
+- `dotnet build` (tüm solution: Api, Worker, 2 test projesi) → 0 Error(s).
+- `dotnet test` (tüm solution) → **20 Passed**, 0 Failed.
+- Web UI (`web/`) yapısal olarak tamamlandı; Node.js bu ortamda kurulu
+  olmadığı için `npm run build`/tarayıcı testi **kullanıcı tarafından**
+  doğrulanmalı.
+- Gerçek RabbitMQ/PostgreSQL üzerinden uçtan uca akış (Podman TLS sorunu
+  nedeniyle) bu ortamda doğrulanamadı; kullanıcının Podman ortamında
+  doğrulaması gereken açık risk olarak kayıtlı (bkz. QODR-0002, QODR-0004,
+  QODR-0008 session kayıtları).
+
+### v6.1 Sprint 1 Definition of Done karşılandı mı?
+"Admin/Reviewer/Viewer rol sınırları çalışır; proje import edilir." —
+**Evet**, backend'de otomatik testlerle kanıtlandı; frontend'de yapısal
+olarak tamamlandı (kullanıcı doğrulaması bekliyor).
+
+### Sonraki adım
+Kullanıcının açık risklerin (Docker/Podman stack, Node.js web build)
+doğrulaması, ardından Sprint 2 (Analyzer Engine v1) planlaması.
