@@ -51,3 +51,35 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+---
+
+## Sonuç (2026-09-11)
+
+Durum: **VERIFIED**
+
+### Oluşturulanlar
+- `Analyzers/NuGetDependencyAnalyzer.cs`: `packages.config` (XML) ve
+  `.csproj`'daki `<PackageReference>` (XML) parse edilir.
+- `QD-LEGACY-DEP-001`: `packages.config` varlığı.
+- `QD-DOTNET-DEP-001` (Outdated): küçük statik `MinimumRecommendedVersions`
+  sözlüğü (örnek: `Newtonsoft.Json < 13.0.0`).
+- `QD-DOTNET-DEP-002` (Vulnerable): küçük statik `KnownVulnerablePackages`
+  seti — **gerçek bir örnek kullanıldı**: `Microsoft.OpenApi 2.0.0`, bu
+  projenin Sprint 0 çalışmasında (QODR-0002) NuGet'in resmi vulnerability
+  veritabanı tarafından fiilen işaretlenmiş, doğrulanmış bir vaka
+  (`GHSA-v5pm-xwqc-g5wc`) — uydurma/varsayımsal bir CVE iddiası değil.
+
+### Doğrulama sonuçları
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| 1. `packages.config` fixture'da envanter + LEGACY-DEP-001 | ✅ VERIFIED | `PackagesConfig_ProducesLegacyDependencyFinding` |
+| 2. Modern `PackageReference`'da LEGACY-DEP-001 üretilmez | ✅ VERIFIED | `ModernPackageReference_DoesNotProduceLegacyDependencyFinding` |
+| 3. Statik riskli-paket eşleşmesinde DEP-002 üretilir | ✅ VERIFIED | `KnownVulnerablePackage_ProducesCriticalFinding` |
+| Ek: outdated paket sürümü tespiti | ✅ VERIFIED | `OutdatedPackageVersion_ProducesFinding` |
+
+### Test özeti (kümülatif)
+`dotnet test` (tüm solution) → **45 Passed**, 0 Failed (15 Api + 30 Worker).
+
+### Sonraki görev
+QODR-0016 (LegacyDotNetAnalyzer).
