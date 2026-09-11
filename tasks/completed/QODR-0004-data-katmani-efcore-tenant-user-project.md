@@ -60,3 +60,35 @@ Git izinleri:
 Dokümantasyon etkisi:
 - Bu görev tamamlandığında `docs/qodrion/architecture/` altına kısa bir
   veri modeli notu eklenmesi önerilir.
+
+---
+
+## Sonuç (2026-09-11)
+
+Durum: **PARTIALLY_VERIFIED → completed olarak kapatıldı** (gerekçe
+aşağıda; kabul kriteri 3 zaten bu ortam kısıtını öngörmüştü).
+
+### Karar
+Ayrı `Qodrion.Domain`/`Qodrion.Infrastructure` projeleri yerine, entity'ler
+ve `DbContext` doğrudan `Qodrion.Api/Data/` altında tutuldu (YAGNI —
+gerekçe: `docs/qodrion/architecture/veri-modeli-sprint1.md`).
+
+### Oluşturulan dosyalar
+- `Data/Entities/{Tenant,User,UserRole,UserStatus,Project,ProjectDomain,ProjectCriticality}.cs`
+- `Data/QodrionDbContext.cs`
+- `Data/Migrations/20260911100326_InitialCreate.cs` (+ Designer + ModelSnapshot)
+- `appsettings.json` içine `ConnectionStrings:Postgres` eklendi
+- NuGet: `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.3,
+  `Microsoft.EntityFrameworkCore.Design` 10.0.12
+- Global tool: `dotnet-ef` 10.0.12 kuruldu
+
+### Doğrulama sonuçları
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| 1. `dotnet build` başarılı | ✅ VERIFIED | 0 Warning(s), 0 Error(s) |
+| 2. Migration hatasız üretilir | ✅ VERIFIED | `dotnet ef migrations add InitialCreate` → "Done." |
+| 3. `dotnet ef database update` (gerçek Postgres) | ⚠️ NOT_VERIFIED | Bu ortamda local PostgreSQL yok, Podman TLS sorunu nedeniyle container da ayağa kalkmadı (bkz. QODR-0002 session). Kabul kriteri bu senaryoyu zaten öngörmüştü ("bu ortamda ... yalnızca migration üretimi doğrulanır"). |
+| 4. Role enum tanımlı | ✅ VERIFIED | `UserRole { Viewer, Reviewer, Approver, Admin }` |
+
+### Sonraki görev
+QODR-0005 (Auth: first admin setup, login/logout, password hashing).
