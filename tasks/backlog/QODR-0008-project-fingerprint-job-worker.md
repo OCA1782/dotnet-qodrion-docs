@@ -1,0 +1,67 @@
+## QODR-0008 — ProjectFingerprintJob (Worker + RabbitMQ mesajlaşma)
+
+Tür: Feature
+Öncelik: High
+Tahmini efor: 1-1.5 gün
+Parent: QODR-0003 (Sprint 1 planı)
+Bağımlılık: QODR-0007 (Project Import API)
+
+Repository:
+- Code: `C:/PROJECTS/dotnet-qodrion`
+- Docs: `C:/PROJECTS/docs/qodrion`
+
+Talep (v6.1 bölüm 14 — Worker ve Job Orchestration):
+- Trigger: "Import tamamlandı".
+- Adımlar: `.sln`/`.csproj`/`web.config`/`packages.config`/`Dockerfile`
+  tespiti, tech stack çıkarımı.
+- Failure davranışı: `UnsupportedProjectWarning`.
+
+Mevcut durum:
+- `Qodrion.Worker` yalnızca boilerplate `BackgroundService` içeriyor;
+  RabbitMQ bağlantısı, mesaj tüketimi yok.
+- `Qodrion.Api`, proje oluşturulduğunda henüz bir mesaj yayınlamıyor
+  (QODR-0007 kapsamında `ProjectCreated` event'i eklenecek veya bu görev
+  kapsamında API tarafına küçük bir ekleme yapılabilir).
+
+Kapsam:
+- RabbitMQ client kurulumu (`RabbitMQ.Client` NuGet paketi) — hem
+  `Qodrion.Api` (publisher) hem `Qodrion.Worker` (consumer) tarafında.
+- `Qodrion.Api`: proje oluşturulunca `project.created` mesajı queue'ya
+  yayınlanır (local_path_hash yerine gerçek path, worker'ın dosya
+  sistemine erişebilmesi için ayrı, güvenli bir kanaldan iletilir — bu
+  görev sırasında path iletim güvenliği netleştirilmeli).
+- `Qodrion.Worker`: mesajı tüketir, proje klasörünü tarar:
+  - `.sln`/`.csproj` var mı, kaç adet.
+  - `web.config`/`app.config` var mı (legacy .NET işareti).
+  - `packages.config` var mı (legacy dependency işareti).
+  - `Dockerfile` var mı.
+  - Bulunanlardan basit bir `tech_stack_json` üretir (ör.
+    `{"projectType":"dotnet-legacy","hasPackagesConfig":true,...}`).
+- Sonuç, API'ye geri yazılır (DB güncelleme — ya doğrudan Worker'ın DB'ye
+  yazması ya da API'ye bir "fingerprint tamamlandı" mesajı göndermesi;
+  karar bu görev sırasında verilip decision kaydına alınacak).
+- Desteklenmeyen/proje dosyası bulunamayan durumda
+  `UnsupportedProjectWarning` üretilir ve proje durumu buna göre işaretlenir.
+
+Kapsam dışı:
+- Gerçek Roslyn tabanlı derin analiz (Sprint 2, `RoslynArchitectureAnalyzer`).
+- Windows Agent üzerinden build/semantic analiz (Faz 2).
+
+Kabul kriterleri:
+1. Proje import edildikten kısa süre sonra `tech_stack_json` alanı dolar.
+2. Desteklenmeyen proje tipinde uyarı durumu görünür olur.
+3. RabbitMQ bağlantısı koparsa Worker crash olmaz, yeniden bağlanmayı dener
+   (temel resiliency — Polly veya basit retry).
+4. Podman compose stack'inde (TLS sorunu çözüldükten sonra) uçtan uca
+   denenebilir; bu ortamda yalnızca unit test seviyesinde doğrulanır.
+
+Doğrulama:
+- `dotnet test` (fingerprint tespit mantığı için unit testler — örnek
+  proje klasör yapıları ile).
+- Mümkünse podman compose üzerinde gerçek RabbitMQ ile uçtan uca deneme.
+
+Git izinleri:
+- Değişiklik: Evet
+- Commit: Evet (kullanıcı onayıyla)
+- Push: Evet (kullanıcı onayıyla)
+- Branch/PR/Merge/Rebase: Hayır
