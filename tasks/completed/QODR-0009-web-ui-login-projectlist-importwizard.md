@@ -108,3 +108,13 @@ tamamlanmışlıkla karşılanmıştır.
 ### Sonraki görev
 Kullanıcının Docker/Podman ve Node.js doğrulamalarını yapması, ardından
 Sprint 2 (Analyzer Engine v1) planlaması.
+
+### Güncelleme (2026-09-11, sonradan) — npm/Next.js build doğrulandı
+`QODR-0022` kapsamında `podman compose build` gerçekten çalıştırıldı;
+`web/Dockerfile` içinde `npm install` + `npm run build` (Next.js) **hatasız
+tamamlandı** — TypeScript derleyicisi de dahil, elle yazılan `web/`
+kodunda hiçbir hata bulunmadı. Kriter 1 ("npm run build hatasız
+tamamlanır") artık **VERIFIED**. Container `200` ile yanıt veriyor;
+tarayıcıda gerçek login→import wizard→project list akışının manuel
+tıklanarak test edilmesi hâlâ kullanıcıya kalmış bir adımdır (bu ortamda
+tarayıcı yok).

@@ -114,3 +114,11 @@ sorununu çözmesinden sonra doğrulanmalı (`docker compose up --build` /
 ### Sonraki görev
 QODR-0009 (Web UI: Login, Project List, Import Wizard) — Sprint 1'in son
 alt görevi.
+
+### Güncelleme (2026-09-11, sonradan) — Uçtan uca doğrulandı
+`QODR-0022` kapsamında Podman altyapı sorunları çözüldükten sonra gerçek
+RabbitMQ üzerinden tam mesaj akışı test edildi: proje oluşturuldu →
+`ProjectFingerprintRequested` yayınlandı → Worker tükettі, taradı →
+`ProjectFingerprintCompleted` yayınladı → Api DB'yi güncelledi →
+`GET /api/projects/{id}` üzerinden `techStackJson` dolu döndü. Kriter 1
+("Fingerprint sonrası tech_stack_json alanı dolar") artık **VERIFIED**.

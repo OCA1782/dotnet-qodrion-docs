@@ -116,3 +116,10 @@ web/Dockerfile
 ### Sonraki görev önerisi
 Sprint 1 (Auth/RBAC + Import) veya önce yukarıdaki 3 doğrulamanın kullanıcı
 tarafından yapılması.
+
+### Güncelleme (2026-09-11, sonradan) — Docker/Podman doğrulaması tamamlandı
+Podman TLS sertifika sorunu (`QODR-0020`) ve ardından çıkan container-içi
+TLS/RabbitMQ healthcheck sorunları (`QODR-0022`) çözüldü. `podman compose
+up -d` ile tüm stack (postgres, rabbitmq, api, worker, web) başarıyla
+ayağa kalktı ve uçtan uca test edildi. Bu görevdeki "Docker/Podman
+ortamında Sprint 0 stack doğrulaması" açık riski **kapatılmıştır**.
