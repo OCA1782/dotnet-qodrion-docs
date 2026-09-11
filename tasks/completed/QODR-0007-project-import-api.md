@@ -55,3 +55,45 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+---
+
+## Sonuç (2026-09-11)
+
+Durum: **VERIFIED**
+
+### Oluşturulanlar
+- `Projects/Dtos.cs`, `Projects/ProjectEndpoints.cs`:
+  `GET /api/projects` (herhangi bir authenticated kullanıcı — Viewer+),
+  `GET /api/projects/{id}`, `POST /api/projects` (`AdminOrReviewer` policy).
+- `Auth/Policies.cs`: yeni `AdminOrReviewer` policy.
+- `Project` entity'sine `IgnoreRulesJson` alanı eklendi (v6.1 Import
+  Wizard'daki "ignore rules" girdisini karşılamak için — orijinal
+  QODR-0004 kapsamında yoktu, bu görevde ihtiyaç netleşince eklendi).
+- Migration: `AddProjectIgnoreRules`.
+- `ProjectCreated` audit event'i entegre edildi (QODR-0010'daki
+  `IAuditLogger` kullanılarak).
+- Path güvenliği: gerçek dosya sistemi path'i **DB'ye yazılmıyor**; yalnızca
+  SHA256 hash'i (`LocalPathHash`) saklanıyor. Path, sadece istek anında
+  `Directory.Exists` ile var olup olmadığı kontrol edilmek üzere kullanılıyor.
+
+### Doğrulama sonuçları
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| 1. Geçerli girdiyle `201 Created` | ✅ VERIFIED | `Admin_CanCreateAndListProject` |
+| 2. Geçersiz path/domain/criticality ile `400` | ✅ VERIFIED | `CreateProject_WithNonExistentPath_ReturnsBadRequest` |
+| 3. `GET /api/projects` ve `/{id}` beklenen alanları döner | ✅ VERIFIED | `Admin_CanCreateAndListProject` |
+| 4. Gerçek path DB'de açık saklanmaz | ✅ VERIFIED | Kod incelemesi — yalnızca `LocalPathHash` (SHA256) persist ediliyor |
+| Rol kısıtı: Viewer proje oluşturamaz, listeleyebilir | ✅ VERIFIED | `Viewer_CanListButCannotCreateProject` |
+
+### Açık tasarım notu (sonraki göreve devredildi)
+Gerçek dosya sistemi path'inin `ProjectFingerprintJob`'a (QODR-0008,
+Worker tarafı) nasıl güvenli iletileceği bu görevde **çözülmedi** —
+kasıtlı olarak kapsam dışı bırakıldı (bu görevin task dosyasında da
+belirtilmişti). QODR-0008'de ele alınacak.
+
+### Test özeti (kümülatif)
+`dotnet test` → **15 Passed**, 0 Failed (12 önceki + 3 yeni).
+
+### Sonraki görev
+QODR-0008 (ProjectFingerprintJob — Worker + RabbitMQ mesajlaşma).
