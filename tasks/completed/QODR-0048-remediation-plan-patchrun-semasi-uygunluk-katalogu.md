@@ -62,3 +62,46 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç (2026-09-14)
+
+Durum: VERIFIED
+
+Yapılanlar:
+- `Data/Entities/RemediationPlanStatus.cs`, `Data/Entities/PatchRunStatus.cs`,
+  `Data/Entities/RemediationPlan.cs`, `Data/Entities/PatchRun.cs` (talep
+  edilen tüm alanlarla; `RemediationPlan 1-N PatchRun` ilişkisi).
+- `QodrionDbContext`: DbSet'ler + config (FK cascade, `(TenantId,
+  Status)` ve `(RemediationPlanId, Status)` indeksleri).
+- Migration: `20260914142357_AddRemediation` — canlı Postgres'e
+  uygulandı.
+- `Remediation/RemediationRuleCatalog.cs`: 3 şablonun (`SecretPlaceholder`,
+  `DockerfileUser`, `TestSkeleton`) `RuleId`→`TemplateKey` eşlemesi,
+  `PolicyLite/BuiltInRuleCatalog`'tan bilinçli olarak ayrı.
+- Testler: `RemediationRuleCatalogTests.cs` (2 test — uygun/uygun
+  olmayan `RuleId`'ler), `RemediationEntityTests.cs` (3 test — birden
+  fazla `PatchRun`, cascade delete, varsayılan `PendingApproval`
+  durumu).
+- Canlı Podman stack: `podman compose build/up api` — temiz derlendi ve
+  başladı.
+
+Kabul kriterleri:
+
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| `dotnet build` başarılı, migration hatasız üretilir | ✅ | Build succeeded; `dotnet ef migrations add AddRemediation` → hatasız |
+| `RemediationRuleCatalog` tam olarak 3 RuleId'yi içeriyor | ✅ | `RemediationRuleCatalogTests` (2 test) |
+| Entity ilişkileri InMemory DB ile doğrulanıyor | ✅ | `RemediationEntityTests` (3 test) |
+
+Test durumu: Api.Tests 137 → 147 (+10), Worker.Tests 53 (değişmedi). Toplam 200
+test, tümü geçti (`dotnet test` — Passed: 200, Failed: 0).
+
+Değişen dosyalar (code repo):
+- `src/Qodrion.Api/Data/Entities/{RemediationPlanStatus,PatchRunStatus,RemediationPlan,PatchRun}.cs` (yeni)
+- `src/Qodrion.Api/Data/QodrionDbContext.cs` (değişti)
+- `src/Qodrion.Api/Data/Migrations/20260914142357_AddRemediation*.cs` (yeni)
+- `src/Qodrion.Api/Data/Migrations/QodrionDbContextModelSnapshot.cs` (değişti)
+- `src/Qodrion.Api/Remediation/RemediationRuleCatalog.cs` (yeni)
+- `tests/Qodrion.Api.Tests/{RemediationRuleCatalogTests,RemediationEntityTests}.cs` (yeni)
+
+Sonraki görev: QODR-0049 (Remediation Plan API).
