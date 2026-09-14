@@ -57,11 +57,11 @@ sprintte ayrı bir alt görev olarak ele alınacak).
 
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
-| 1 | QODR-0031 | Report DB Şeması + Mimari Karar (in-process kuyruk, kütüphane seçimi) | Sprint 3 | backlog |
-| 2 | QODR-0032 | Report İçerik Modeli (ScanRun/Finding/RiskScore → format-bağımsız 8 bölümlü model) | QODR-0031 | backlog |
-| 3 | QODR-0033 | Markdown + DOCX Renderer'ları | QODR-0032 | backlog |
-| 4 | QODR-0034 | PDF Renderer + ReportGenerationWorker + API endpoint'leri | QODR-0033 | backlog |
-| 5 | QODR-0035 | Report Retention Temizleme Job'u (180 gün) | QODR-0031 | backlog |
+| 1 | QODR-0031 | Report DB Şeması + Mimari Karar (in-process kuyruk, kütüphane seçimi) | Sprint 3 | ✅ completed |
+| 2 | QODR-0032 | Report İçerik Modeli (ScanRun/Finding/RiskScore → format-bağımsız 8 bölümlü model) | QODR-0031 | ✅ completed |
+| 3 | QODR-0033 | Markdown + DOCX Renderer'ları | QODR-0032 | ✅ completed |
+| 4 | QODR-0034 | PDF Renderer + ReportGenerationWorker + API endpoint'leri | QODR-0033 | ✅ completed |
+| 5 | QODR-0035 | Report Retention Temizleme Job'u (180 gün) | QODR-0031 | ✅ completed |
 
 Önerilen çalışma sırası: **0031 → 0032 → 0033 → 0034 → 0035** (0035,
 yalnızca DB şemasına bağımlı olduğu için 0032-0034 ile paralel de
@@ -130,3 +130,53 @@ düşünülebilir, ama düşük öncelikli olduğundan en sona bırakıldı).
 ### Not
 Bu plan dosyası bir indekstir; her alt görev kendi `QODR-00XX` dosyasında
 detaylandırılmıştır (`tasks/backlog/`).
+
+## Sonuç (2026-09-14) — Sprint 4 Kapanışı
+
+Durum: VERIFIED
+
+Sprint 4'ün 5 alt görevinin tamamı tamamlandı:
+
+| Görev | Konu | Kümülatif test sayısı |
+|---|---|---|
+| QODR-0031 | Report DB Şeması + Mimari Karar | 111 (58 Api + 53 Worker) |
+| QODR-0032 | Report İçerik Modeli | 114 (61 Api + 53 Worker) |
+| QODR-0033 | Markdown + DOCX Renderer'ları | 118 (65 Api + 53 Worker) |
+| QODR-0034 | PDF Renderer + ReportGenerationWorker + API endpoint'leri | 128 (75 Api + 53 Worker) |
+| QODR-0035 | Report Retention Temizleme Job'u | **131** (78 Api + 53 Worker) |
+
+**Toplam: 131 otomatik test, hepsi geçiyor (Sprint 3 kapanışındaki
+108'den +23 test).**
+
+Ortak kabul kriterlerinin durumu:
+1. ✅ `POST /api/reports` ile `Report` `Queued` olarak yazılır ve arka
+   planda (in-process kuyruk üzerinden) işlenir (QODR-0034).
+2. ✅ Markdown, DOCX ve PDF'in üçü de üretilebilir; her biri 8 bölümü
+   içerir (QODR-0032/0033/0034; gerçek PDF üretimi `%PDF` magic byte'ı
+   ile doğrulandı).
+3. ✅ `GET /api/reports/{reportId}/download` doğru content-type ile
+   döner (QODR-0034).
+4. ✅ Üretim başarısız olduğunda `Status=Failed`, `retry` ile
+   `Completed`'a ulaşır — hem gerçek bir hata senaryosu (var olmayan
+   `ScanRunId`) hem de retry akışı ayrı ayrı test edildi (QODR-0034).
+5. ✅ 180 günden eski raporlar retention job'u tarafından temizlenir
+   (QODR-0035).
+6. ✅ Fixture/entegrasyon testleriyle doğrulama yapıldı; her alt görev
+   sonrası canlı Podman stack'te `podman compose build/up api` ile
+   container'ın (QuestPDF/OpenXml dahil yeni bağımlılıklarla) temiz
+   başladığı doğrulandı.
+
+Önemli mimari not: Rapor üretimi, Sprint 3'ün RabbitMQ/Worker
+mesajlaşma deseninden bilinçli olarak ayrıldı — yalnızca zaten DB'de
+duran veriyi dönüştürdüğü için Api içinde in-process bir kuyrukla
+(`System.Threading.Channels` + `BackgroundService`) işleniyor (bkz.
+`architecture/report-uretimi-mimarisi.md`, QODR-0031).
+
+Açık kalan tek nokta (Sprint 1'den beri devam eden): canlı Podman
+stack'teki admin kullanıcısının şifresi bu ortamda bilinmiyor; bu
+nedenle gerçek HTTP tarayıcı/manuel doğrulaması kullanıcıya kalmıştır.
+Otomatik testler (`WebApplicationFactory` + gerçek renderer'lar/dosya
+sistemi) bunun yerine güçlü bir güvence sağlıyor.
+
+Sonraki adım: Sprint 5 (Policy Lite & Governance) — kullanıcı onayıyla
+planlanacak.
