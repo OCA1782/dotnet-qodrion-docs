@@ -24,9 +24,12 @@ Mevcut durum:
   görüntüleyen/değiştiren bir endpoint yok.
 
 Kapsam:
-- `Policies/Dtos.cs`: `PolicyRuleResponse`, `ActivePolicyResponse`,
-  `UpdatePolicyRuleRequest(bool IsEnabled, string? Reason)`.
-- `Policies/PolicyEndpoints.cs`:
+- `PolicyLite/Dtos.cs`: `PolicyRuleResponse`, `ActivePolicyResponse`,
+  `UpdatePolicyRuleRequest(bool IsEnabled, string? Reason)`. (Not:
+  QODR-0037'de `Policies/` klasörü, mevcut `Qodrion.Api.Auth.Policies`
+  statik sınıfıyla namespace çakışması nedeniyle `PolicyLite/` olarak
+  yeniden adlandırıldı.)
+- `PolicyLite/PolicyEndpoints.cs`:
   - `GET /api/policies/active` (`AdminOnly` — bölüm 4 Settings ekranı
     kararıyla tutarlı).
   - `PATCH /api/policies/rules/{ruleId}` (`AdminOnly`) — disable
