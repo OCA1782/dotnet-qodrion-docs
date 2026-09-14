@@ -103,11 +103,11 @@ evidence dışı iddia üretme — hiçbiri AI'a bırakılmaz.
 
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
-| 1 | QODR-0042 | PromptRun DB Şeması + AI Sağlayıcı Mimarisi (IAiProvider + StubAiProvider) | Sprint 5 | backlog |
-| 2 | QODR-0043 | Redaction Middleware + AI Context Builder | QODR-0042 | backlog |
-| 3 | QODR-0044 | Prompt Template Registry + Response Validator | QODR-0043 | backlog |
-| 4 | QODR-0045 | AI Endpoint'leri (explain-finding, suggest-remediation, generate-report-narrative, prompt-runs) | QODR-0044 | backlog |
-| 5 | QODR-0046 | PromptRun Retention Temizleme Job'u (90 gün) | QODR-0042 | backlog |
+| 1 | QODR-0042 | PromptRun DB Şeması + AI Sağlayıcı Mimarisi (IAiProvider + StubAiProvider) | Sprint 5 | ✅ completed |
+| 2 | QODR-0043 | Redaction Middleware + AI Context Builder | QODR-0042 | ✅ completed |
+| 3 | QODR-0044 | Prompt Template Registry + Response Validator | QODR-0043 | ✅ completed |
+| 4 | QODR-0045 | AI Endpoint'leri (explain-finding, suggest-remediation, generate-report-narrative, prompt-runs) | QODR-0044 | ✅ completed |
+| 5 | QODR-0046 | PromptRun Retention Temizleme Job'u (90 gün) | QODR-0042 | ✅ completed |
 
 Önerilen çalışma sırası: **0042 → 0043 → 0044 → 0045 → 0046** (0046,
 yalnızca DB şemasına bağımlı olduğu için son adım olarak, düşük öncelikle
@@ -163,3 +163,70 @@ tutarlı).
 ### Not
 Bu plan dosyası bir indekstir; her alt görev kendi `QODR-00XX` dosyasında
 detaylandırılmıştır (`tasks/backlog/`).
+
+## Sonuç (2026-09-14) — Sprint 6 Kapanışı
+
+Durum: VERIFIED
+
+Sprint 6'nın 5 alt görevinin tamamı tamamlandı:
+
+| Görev | Konu | Kümülatif test sayısı |
+|---|---|---|
+| QODR-0042 | PromptRun DB Şeması + AI Sağlayıcı Mimarisi | 157 (104 Api + 53 Worker) |
+| QODR-0043 | Redaction Middleware + AI Context Builder | 168 (115 Api + 53 Worker) |
+| QODR-0044 | Prompt Template Registry + Response Validator | 181 (128 Api + 53 Worker) |
+| QODR-0045 | AI Endpoint'leri | 188 (135 Api + 53 Worker) |
+| QODR-0046 | PromptRun Retention Temizleme Job'u | **190** (137 Api + 53 Worker) |
+
+**Toplam: 190 otomatik test, hepsi geçiyor (Sprint 5 kapanışındaki
+151'den +39 test).**
+
+Ortak kabul kriterlerinin durumu:
+1. ✅ `explain-finding`, yalnızca finding'in evidence/rule_id'sine
+   dayanan bir açıklama üretir (`AiContextBuilder` + `AiResponseValidator`).
+2. ✅ AI'a gönderilen context'te secret/token/connection string/PII
+   bulunmaz (`RedactionMiddleware`, 8 test).
+3. ✅ Her AI çağrısı yalnızca hash/metadata içeren bir `PromptRun`
+   kaydı üretir — tam prompt/response metni DB'de saklanmaz.
+4. ✅ `AiResponseValidator`, evidence dışı iddia/yasak remediation
+   içeren yanıtları `NeedsReview` olarak işaretler.
+5. ✅ `prompt-runs` GET/mark-review yalnızca Admin/Approver'a açık.
+6. ✅ 90 günden eski `PromptRun` kayıtları retention job'u tarafından
+   temizlenir.
+7. ✅ Fixture/entegrasyon testleriyle doğrulama yapıldı — `StubAiProvider`
+   sayesinde dış bir AI servisi gerekmeden tamamen deterministic; her
+   alt görev sonrası canlı Podman stack'te temiz başlama doğrulandı.
+
+Önemli notlar:
+- **Stub-first mimari**: Kullanıcı kararıyla gerçek bir LLM entegrasyonu
+  yapılmadı; tüm pipeline `IAiProvider`/`StubAiProvider` üzerine inşa
+  edildi. Gerçek OpenAI/Claude entegrasyonu, kullanıcı bir API key
+  sağladığında ayrı bir görev olarak eklenebilir — mevcut mimari bunu
+  `IAiProvider`'ın DI kaydını değiştirmekten ibaret hâle getiriyor.
+- **AST Context Slicer kapsam dışı**: v6.1'in bu bileşeni, Api'nin
+  hiçbir zaman erişmediği kaynak koda (Roslyn/AST ile) erişim
+  varsayıyordu — QODR-0008'deki Worker/Api ayrımıyla çelişiyor.
+  `Finding` zaten minimal/redakte metadata taşıdığı için ek bir katmana
+  gerek yoktu.
+- **API tasarım notu**: v6.1 dokümanı 5 AI endpoint'inin adını/amacını
+  listeliyordu ama hiçbir request/response şeması vermiyordu; hepsi bu
+  sprintte sıfırdan tasarlandı (Sprint 5'teki Policy API'yle aynı durum).
+- **Namespace çakışması dersi** (QODR-0037'den devam eden bir tema):
+  Bu sprintte `Ai/` klasörü baştan doğru isimle açıldığı için benzer bir
+  çakışma yaşanmadı.
+- **Kapsam dışı bırakılanlar, açıkça belgelendi**: gerçek LLM
+  entegrasyonu, AST slicer, legacy modernization roadmap, patch/diff
+  draft üretimi, AI anlatısının gerçek rapor dosyalarına enjeksiyonu,
+  Secure AI Coding Gateway (ayrı, MVP dışı bir özellik), AI-özel
+  consent/rate-limit akışı.
+- **Yan görev (kullanıcı talebiyle)**: RabbitMQ'nun host portu, başka
+  bir projeyle çakışmayı önlemek için `5672`'den `5773`'e taşındı
+  (QODR-0043 session'ında).
+
+Açık kalan tek nokta (Sprint 1'den beri devam eden): canlı Podman
+stack'teki admin kullanıcısının şifresi bu ortamda bilinmiyor; gerçek
+HTTP tarayıcı/manuel doğrulaması kullanıcıya kalmıştır.
+
+Sonraki adım: v6.1 yol haritasındaki Sprint 7/8 (bkz. bölüm 18) veya
+gerçek bir AI sağlayıcı entegrasyonu (kullanıcı API key sağladığında) —
+kullanıcı onayıyla planlanacak.

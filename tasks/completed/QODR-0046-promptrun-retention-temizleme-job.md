@@ -45,3 +45,37 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç (2026-09-14)
+
+Durum: VERIFIED
+
+Yapılanlar:
+- `Ai/PromptRunRetentionJob.cs`: `SuppressionExpiryJob`/`ReportRetentionJob`
+  ile aynı desen (günlük `BackgroundService` + statik `RunOnceAsync`).
+  `PromptRun` zaten yalnızca metadata/hash tuttuğu için `Report`'un
+  aksine silinecek ayrı bir dosya yok — yalnızca DB satırı siliniyor.
+- `Program.cs`: `AddHostedService<PromptRunRetentionJob>()`.
+- Testler: `PromptRunRetentionJobTests.cs` (2 test — eski kayıt silinir,
+  yeni kayda dokunulmaz).
+- Canlı Podman stack: `podman compose build/up api` — temiz derlendi ve
+  başladı (loglarda `PromptRunRetentionJob`'ın sorgusu `ReportRetentionJob`
+  ile birlikte görüldü).
+
+Kabul kriterleri:
+
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| 90 günden eski kayıt job manuel tetiklendiğinde silinir | ✅ | `RunOnceAsync_DeletesPromptRunsOlderThanRetention` |
+| 90 günden yeni kayda dokunulmaz | ✅ | `RunOnceAsync_DoesNotTouchPromptRunsWithinRetention` |
+
+Test durumu: Api.Tests 135 → 137 (+2), Worker.Tests 53 (değişmedi). Toplam 190
+test, tümü geçti (`dotnet test` — Passed: 190, Failed: 0).
+
+Değişen dosyalar (code repo):
+- `src/Qodrion.Api/Ai/PromptRunRetentionJob.cs` (yeni)
+- `src/Qodrion.Api/Program.cs` (değişti)
+- `tests/Qodrion.Api.Tests/PromptRunRetentionJobTests.cs` (yeni)
+
+Sonraki görev: Sprint 6 kapanışı (QODR-0041'in sonuç bölümü) — Sprint 6'nın
+5 alt görevinin tamamı (QODR-0042..0046) tamamlandı.
