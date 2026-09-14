@@ -58,3 +58,53 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç (2026-09-14)
+
+Durum: VERIFIED
+
+Yapılanlar:
+- Mevcut `SuppressionExpiryJob` testleri (`FindingLifecycleTests.cs`,
+  QODR-0029) ve `AuditLog` testleri (`AuditLogTests.cs`,
+  `AuditLogAppendOnlyTests.cs`, QODR-0010) — `dotnet test` ile teyit
+  edildi, hepsi hâlâ geçiyor (kod değişikliği gerekmedi).
+- Yeni test: `AuditLogPolicyConsolidationTests.cs` —
+  `PolicyRuleDisabled`/`PolicyRuleEnabled` event'lerinin (QODR-0038'de
+  zaten action-bazlı filtreyle test edilmişti) bu kez **heterojen**
+  event tipleriyle (`UserCreated` dahil) bir arada, genel
+  `GET /api/audit-logs` listesinde doğru sırayla ve birbirini
+  bozmadan göründüğünü kanıtlıyor. `AuditEndpoints`/`IAuditLogger`
+  kodunda hiçbir değişiklik gerekmedi — generic `action`/`entityType`
+  tasarımı yeni event tiplerini sorunsuz destekliyor.
+
+### Sprint 5 Ana İşler ↔ Kod durumu eşleşmesi (şeffaflık için)
+
+| Ana İşler maddesi (v6.1 bölüm 18) | Durum | Kaynak |
+|---|---|---|
+| Built-in policy view | ✅ Bu sprintte yeni | QODR-0037/0038 |
+| Limited rule toggle | ✅ Bu sprintte yeni | QODR-0038/0039 |
+| Suppression expiry | ♻️ Zaten tamamlanmıştı, bu sprintte yalnızca regresyon doğrulandı | QODR-0029 (Sprint 3) |
+| Audit log | ♻️ Zaten tamamlanmıştı, bu sprintte yeni event tipleriyle konsolide edildi | QODR-0010 (Sprint 1) |
+
+Kabul kriterleri:
+
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| Mevcut SuppressionExpiryJob/AuditLog testleri hâlâ geçiyor | ✅ | `dotnet test --filter "SuppressionExpiryJob\|AuditLog"` → 10/10 |
+| Yeni test, policy event'lerinin audit log'da görüntülendiğini kanıtlıyor | ✅ | `AuditLogPolicyConsolidationTests.AuditLog_ListsPolicyEventsAlongsideOtherEventTypes_WithoutInterference` |
+| Sonuç dokümanı Ana İşler ↔ kod eşleşmesini özetliyor | ✅ | Yukarıdaki tablo |
+
+Test durumu: Api.Tests 97 → 98 (+1), Worker.Tests 53 (değişmedi). Toplam 151
+test, tümü geçti (`dotnet test` — Passed: 151, Failed: 0).
+
+Doğrulama detayı:
+- `dotnet test` → 151/151 geçti.
+- Canlı Podman stack: `podman compose build/up api` — temiz derlendi ve
+  başladı (bu görevde production kodu değişmedi, yalnızca test eklendi;
+  yine de sprint kapanışı için doğrulandı).
+
+Değişen dosyalar (code repo):
+- `tests/Qodrion.Api.Tests/AuditLogPolicyConsolidationTests.cs` (yeni)
+
+Sonraki görev: Sprint 5 kapanışı (QODR-0036'nın sonuç bölümü) — Sprint 5'in
+4 alt görevinin tamamı (QODR-0037..0040) tamamlandı.

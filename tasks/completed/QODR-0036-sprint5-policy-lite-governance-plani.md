@@ -68,10 +68,10 @@ karar olarak not düşülür).
 
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
-| 1 | QODR-0037 | PolicyPack/PolicyRule DB Şeması + Built-in Pack Seed | Sprint 4 | backlog |
-| 2 | QODR-0038 | Policy View + Rule Toggle API (Admin-only, audit'li) | QODR-0037 | backlog |
-| 3 | QODR-0039 | Scan Pipeline'da Disabled-Rule Filtrelemesi | QODR-0038 | backlog |
-| 4 | QODR-0040 | Suppression Expiry + Audit Log Regresyon/Konsolidasyon Kontrolü | QODR-0038 | backlog |
+| 1 | QODR-0037 | PolicyPack/PolicyRule DB Şeması + Built-in Pack Seed | Sprint 4 | ✅ completed |
+| 2 | QODR-0038 | Policy View + Rule Toggle API (Admin-only, audit'li) | QODR-0037 | ✅ completed |
+| 3 | QODR-0039 | Scan Pipeline'da Disabled-Rule Filtrelemesi | QODR-0038 | ✅ completed |
+| 4 | QODR-0040 | Suppression Expiry + Audit Log Regresyon/Konsolidasyon Kontrolü | QODR-0038 | ✅ completed |
 
 Önerilen çalışma sırası: **0037 → 0038 → 0039 → 0040** (0040 son adım
 olarak, yeni policy audit event'lerinin de mevcut audit altyapısına
@@ -134,3 +134,63 @@ doğru şekilde oturduğunu doğrular).
 ### Not
 Bu plan dosyası bir indekstir; her alt görev kendi `QODR-00XX` dosyasında
 detaylandırılmıştır (`tasks/backlog/`).
+
+## Sonuç (2026-09-14) — Sprint 5 Kapanışı
+
+Durum: VERIFIED
+
+Sprint 5'in 4 alt görevinin tamamı tamamlandı:
+
+| Görev | Konu | Kümülatif test sayısı |
+|---|---|---|
+| QODR-0037 | PolicyPack/PolicyRule DB Şeması + Built-in Pack Seed | 138 (85 Api + 53 Worker) |
+| QODR-0038 | Policy View + Rule Toggle API | 146 (93 Api + 53 Worker) |
+| QODR-0039 | Scan Pipeline'da Disabled-Rule Filtrelemesi | 150 (97 Api + 53 Worker) |
+| QODR-0040 | Suppression Expiry + Audit Log Regresyon Kontrolü | **151** (98 Api + 53 Worker) |
+
+**Toplam: 151 otomatik test, hepsi geçiyor (Sprint 4 kapanışındaki
+131'den +20 test).**
+
+Ortak kabul kriterlerinin durumu:
+1. ✅ `GET /api/policies/active`, built-in pack'i (26 kural, hepsi
+   enable/disable durumuyla) doğru döner (QODR-0037/0038).
+2. ✅ Disable ederken `reason` zorunlu; Admin olmayan roller (Reviewer/
+   Approver/Viewer) `403` alır (QODR-0038).
+3. ✅ Disable edilen bir kuralın bulguları, o andan sonra tamamlanan
+   scan'lerde DB'ye yazılmaz/risk skoruna dahil edilmez — gerçek bir
+   davranış farkı, yalnızca UI bayrağı değil (QODR-0039).
+4. ✅ Her enable/disable `AuditLog`'da görünür (QODR-0038/0040).
+5. ✅ `SuppressionExpiryJob` ve audit log akışı regresyonsuz çalışıyor
+   (QODR-0040).
+6. ✅ Fixture/entegrasyon testleriyle doğrulama yapıldı; her alt görev
+   sonrası canlı Podman stack'te `podman compose build/up api` ile
+   container'ın temiz başladığı doğrulandı.
+
+Önemli notlar:
+- **Doküman düzeltmesi**: Sprint 5, dokümanın bölüm 18 tablosuna göre
+  yalnızca Policy Lite & Governance'tı — QODR-0023/QODR-0029'daki eski
+  "Sprint 4: Report Engine, Policy Lite" notu QODR-0030'da düzeltilmişti;
+  bu sprint o düzeltmenin ikinci yarısını (Policy Lite'ın kendisini)
+  tamamladı.
+- **API tasarım notu**: v6.1 dokümanı hiçbir policy endpoint'i
+  tanımlamıyordu; `GET /api/policies/active` ve
+  `PATCH /api/policies/rules/{ruleId}` bu sprintte sıfırdan tasarlandı.
+- **Namespace çakışması**: `Policies/` klasörü, mevcut
+  `Qodrion.Api.Auth.Policies` statik sınıfıyla çakıştığı için
+  `PolicyLite/` olarak yeniden adlandırıldı (QODR-0037).
+- **Test edilebilirlik iyileştirmesi**: `ScanResultConsumer.HandleAsync`
+  `HandleMessageAsync` adıyla `public static` bir metoda çıkarıldı
+  (QODR-0039) — Sprint 3-4'te RabbitMQ'ya bağımlı olduğu için doğrudan
+  test edilemeyen scan-sonucu-işleme mantığı artık fixture mesajlarla
+  doğrudan test edilebiliyor.
+- **"Suppression expiry, audit log" konsolidasyonu**: Bu ikisi zaten
+  Sprint 1/3'te tamamlanmıştı; bu sprintte yeniden inşa edilmedi,
+  yalnızca regresyon doğrulandı ve yeni policy event'leriyle birlikte
+  çalıştığı kanıtlandı (QODR-0040).
+
+Açık kalan tek nokta (Sprint 1'den beri devam eden): canlı Podman
+stack'teki admin kullanıcısının şifresi bu ortamda bilinmiyor; gerçek
+HTTP tarayıcı/manuel doğrulaması kullanıcıya kalmıştır.
+
+Sonraki adım: v6.1 yol haritasındaki Sprint 6 (AI Reasoning &
+Redaction) — kullanıcı onayıyla planlanacak.
