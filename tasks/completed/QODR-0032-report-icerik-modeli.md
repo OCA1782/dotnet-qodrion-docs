@@ -62,3 +62,49 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç (2026-09-14)
+
+Durum: VERIFIED
+
+Yapılanlar:
+- `Reports/ReportContentModel.cs`: 8 bölümün tamamı için record'lar
+  (`ExecutiveSummarySection`, `TechnicalHealthSection`,
+  `CriticalFindingsSection`, `QuickWinsSection`, `RiskHeatmapSection`,
+  `TechnicalDebtSection`, `RemediationPlanSection`,
+  `EvidenceAppendixSection`) + yardımcı tipler (`FindingSummary`,
+  `RiskHeatmapCell`, `RemediationItem`, `EvidenceRow`).
+- `Reports/ReportContentBuilder.cs`: `BuildAsync(db, scanRunId)` —
+  `ScanRun`+`Project`+`Findings`+`RiskScore`'u tek sorguda (`Include`)
+  okuyup 8 bölümü doldurur:
+  - Top Critical Findings: Critical/High severity, en fazla 10, severity→
+    confidence'a göre sıralı.
+  - Quick Wins: (Low veya Medium severity) VE High confidence.
+  - Risk Heatmap: `(Category, Severity)` gruplanmış sayım.
+  - Technical Debt: yalnızca `Category=Legacy`.
+  - Remediation Plan: Critical/High + `RemediationHint` dolu olanlar.
+  - `RiskScore` yoksa (henüz hesaplanmamışsa) `GateResult="Pending"`
+    döner (mevcut `Pass/Warn/Block` değerlerinden kasıtlı olarak ayrı
+    tutuldu — "henüz skorlanmadı" ile "Pass" kararı arasındaki farkı
+    korumak için).
+- Testler: `ReportContentBuilderTests.cs` (3 test — tam veriyle 8
+  bölümün de doğru doldurulduğu, veri yokken güvenli/boş model üretildiği,
+  bilinmeyen `ScanRunId` için exception fırlatıldığı).
+
+Kabul kriterleri:
+
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| Fixture `ScanRun` ile 8 bölüm doğru doldurulur | ✅ | `BuildAsync_WithFullData_PopulatesAllEightSections` |
+| Veri yokken güvenli/boş model üretilir | ✅ | `BuildAsync_WithNoFindingsOrRiskScore_ReturnsSafeEmptyModel` |
+| Top Critical Findings / Quick Wins doğru filtrelenir | ✅ | Aynı iki test içinde doğrulandı (severity/confidence bazlı) |
+
+Test durumu: Api.Tests 58 → 61 (+3), Worker.Tests 53 (değişmedi). Toplam 114
+test, tümü geçti (`dotnet test` — Passed: 114, Failed: 0).
+
+Değişen dosyalar (code repo):
+- `src/Qodrion.Api/Reports/ReportContentModel.cs` (yeni)
+- `src/Qodrion.Api/Reports/ReportContentBuilder.cs` (yeni)
+- `tests/Qodrion.Api.Tests/ReportContentBuilderTests.cs` (yeni)
+
+Sonraki görev: QODR-0033 (Markdown + DOCX Renderer'ları).
