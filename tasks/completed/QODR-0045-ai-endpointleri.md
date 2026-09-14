@@ -65,3 +65,53 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç (2026-09-14)
+
+Durum: VERIFIED
+
+Yapılanlar:
+- `Ai/Dtos.cs`, `Ai/AiEndpoints.cs`: 5 endpoint, tam planlanan RBAC ile
+  (`explain-finding` authenticated, `suggest-remediation`/
+  `generate-report-narrative` `AdminOrReviewer`, `prompt-runs`
+  GET/mark-review `AdminOrApprover`).
+- Ortak akış: `AiContextBuilder` (redaksiyon dahil) → `PromptTemplateRegistry`
+  ile prompt → `IAiProvider.CompleteAsync` (`StubAiProvider`) →
+  `AiResponseValidator` → `PromptRun` kaydı (yalnızca SHA256 hash'ler +
+  metadata; `ContextHash`/`ResponseHash` prompt/response metninden
+  hesaplanır, tam metin hiçbir yerde saklanmaz) → yanıt metni yalnızca
+  HTTP response'ta döner.
+- `generate-report-narrative`: `ScanRunId`'ye ait tüm `Finding`'ler için
+  `AiContextBuilder` çağrılıp tek bir anlatı prompt'una birleştiriliyor;
+  hiç bulgusu olmayan bir `ScanRun` için `400`.
+- `Program.cs`: `AddSingleton<IAiProvider, StubAiProvider>()` +
+  `MapAiEndpoints()`.
+- Testler: `AiEndpointsTests.cs` (7 test — explain-finding başarılı akış
+  + PromptRun doğrulaması, bilinmeyen finding 404, suggest-remediation
+  RBAC, generate-report-narrative tüm bulguları kapsıyor, bulgusuz
+  ScanRun 400, prompt-runs GET/mark-review RBAC, bilinmeyen prompt-run
+  404).
+- Canlı Podman stack: `podman compose build/up api` — temiz derlendi ve
+  başladı.
+
+Kabul kriterleri:
+
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| `explain-finding` `200` + metin döner, `PromptRun` oluşur | ✅ | `ExplainFinding_ReturnsGroundedTextAndCreatesOkPromptRun` |
+| `suggest-remediation`/`generate-report-narrative` çalışır, RBAC doğru | ✅ | `SuggestRemediation_RequiresAdminOrReviewer`, `GenerateReportNarrative_CoversAllFindingsInScanRun` |
+| `prompt-runs` GET yalnızca metadata/hash döner, Admin/Approver olmayan 403 | ✅ | `PromptRuns_GetAndMarkReview_RequireAdminOrApprover` |
+| `mark-review` kaydı NeedsReview yapar, yetkisiz 403 | ✅ | Aynı test |
+| Bilinmeyen id'ler için 404 | ✅ | `ExplainFinding_ForUnknownFinding_ReturnsNotFound`, `PromptRuns_ForUnknownId_ReturnsNotFound` |
+
+Test durumu: Api.Tests 128 → 135 (+7), Worker.Tests 53 (değişmedi). Toplam 188
+test, tümü geçti (`dotnet test` — Passed: 188, Failed: 0).
+
+Değişen dosyalar (code repo):
+- `src/Qodrion.Api/Ai/Dtos.cs` (yeni)
+- `src/Qodrion.Api/Ai/AiEndpoints.cs` (yeni)
+- `src/Qodrion.Api/Program.cs` (değişti)
+- `tests/Qodrion.Api.Tests/AiEndpointsTests.cs` (yeni)
+
+Sonraki görev: QODR-0046 (PromptRun Retention Temizleme Job'u) — Sprint
+6'nın son alt görevi.
