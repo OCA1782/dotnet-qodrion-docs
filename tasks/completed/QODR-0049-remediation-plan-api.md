@@ -60,3 +60,48 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç (2026-09-14)
+
+Durum: VERIFIED
+
+Yapılanlar:
+- `Remediation/Dtos.cs`, `Remediation/RemediationPlanEndpoints.cs`: 4
+  endpoint (create/get/approve/reject), planlanan RBAC ile.
+- Create: `FindingId`'lerin var olduğu (`404` aksi hâlde) ve
+  `RemediationRuleCatalog`'a uygun olduğu (`400` aksi hâlde) doğrulanır;
+  `Strategy` boşsa `"AutoTemplate"` varsayılanı kullanılır.
+- Approve/reject: yalnızca `PendingApproval` durumundaki bir plana
+  uygulanabilir (`409` aksi hâlde); reject `Reason` zorunlu (`400`
+  aksi hâlde).
+- Her aşama `AuditLog`'a yazılır (`RemediationPlanCreated`,
+  `RemediationApproved`, `RemediationRejected`).
+- Testler: `RemediationPlanEndpointsTests.cs` (8 test — uygun finding
+  ile oluşturma + audit, uygun olmayan finding `400`, bilinmeyen
+  finding `404`, Approver onaylama + audit, Reviewer'ın approve/reject
+  için `403` aldığı, gerekçesiz reject `400`, `PendingApproval` olmayan
+  plana ikinci approve/reject `409`, bilinmeyen plan `404`).
+- Canlı Podman stack: `podman compose build/up api` — temiz derlendi ve
+  başladı.
+
+Kabul kriterleri:
+
+| Kriter | Durum | Kanıt |
+|---|---|---|
+| Uygun finding'lerle oluşturma `201`, `PendingApproval`, audit'e yazılır | ✅ | `CreatePlan_WithEligibleFinding_Succeeds_AndAuditLogIsWritten` |
+| Uygun olmayan `RuleId` içeren istek `400` | ✅ | `CreatePlan_WithIneligibleFinding_ReturnsBadRequest` |
+| Approver `reason` ile reddedebilir; yetkisiz rol `403` | ✅ | `Reviewer_CannotApproveOrRejectPlan_ReturnsForbidden`, `Reject_WithoutReason_ReturnsBadRequest` |
+| `PendingApproval` olmayan plana istek `409` | ✅ | `ApproveOrReject_OnNonPendingPlan_ReturnsConflict` |
+| Var olmayan plan/finding için `404` | ✅ | `CreatePlan_WithUnknownFinding_ReturnsNotFound`, `GetPlan_ForUnknownId_ReturnsNotFound` |
+
+Test durumu: Api.Tests 147 → 155 (+8), Worker.Tests 53 (değişmedi). Toplam 208
+test, tümü geçti (`dotnet test` — Passed: 208, Failed: 0).
+
+Değişen dosyalar (code repo):
+- `src/Qodrion.Api/Remediation/Dtos.cs` (yeni)
+- `src/Qodrion.Api/Remediation/RemediationPlanEndpoints.cs` (yeni)
+- `src/Qodrion.Api/Program.cs` (değişti)
+- `tests/Qodrion.Api.Tests/RemediationPlanEndpointsTests.cs` (yeni)
+
+Sonraki görev: QODR-0050 (Worker Patch Şablonları + Dry-Run Doğrulama
+Job'u).
