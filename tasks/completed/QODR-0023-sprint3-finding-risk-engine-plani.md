@@ -26,12 +26,12 @@ hesaplayıcı, sayısal gate eşikleri, finding lifecycle."
 
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
-| 1 | QODR-0024 | Scan & Finding DB şeması (ScanRun, Finding, RiskScore + migration) | Sprint 2 | backlog |
-| 2 | QODR-0025 | Scan Orchestration (POST scans, Worker ScanRunJob, tüm analyzer'ları çalıştırma) | QODR-0024 | backlog |
-| 3 | QODR-0026 | Finding Persistence & Listing API (GET scans/{id}/findings, GET findings/{id}) | QODR-0025 | backlog |
-| 4 | QODR-0027 | Static Risk Score + Gate Kararları (Pass/Warn/Block) | QODR-0026 | backlog |
-| 5 | QODR-0028 | Legacy Obsolescence Index | QODR-0026 | backlog |
-| 6 | QODR-0029 | Finding Lifecycle (durum geçişleri + Suppression + expiry job) | QODR-0026 | backlog |
+| 1 | QODR-0024 | Scan & Finding DB şeması (ScanRun, Finding, RiskScore + migration) | Sprint 2 | ✅ completed |
+| 2 | QODR-0025 | Scan Orchestration (POST scans, Worker ScanRunJob, tüm analyzer'ları çalıştırma) | QODR-0024 | ✅ completed |
+| 3 | QODR-0026 | Finding Persistence & Listing API (GET scans/{id}/findings, GET findings/{id}) | QODR-0025 | ✅ completed |
+| 4 | QODR-0027 | Static Risk Score + Gate Kararları (Pass/Warn/Block) | QODR-0026 | ✅ completed |
+| 5 | QODR-0028 | Legacy Obsolescence Index | QODR-0026 | ✅ completed |
+| 6 | QODR-0029 | Finding Lifecycle (durum geçişleri + Suppression + expiry job) | QODR-0026 | ✅ completed |
 
 Önerilen çalışma sırası: **0024 → 0025 → 0026 → (0027, 0028 paralel
 düşünülebilir, sırayla) → 0029**. Risk skoru ve Legacy Index, ikisi de
@@ -99,3 +99,45 @@ bırakılması riski azaltır (üstüne inşa edilen bir şey yok).
 ### Not
 Bu plan dosyası bir indekstir; her alt görev kendi `QODR-00XX` dosyasında
 detaylandırılmıştır (`tasks/backlog/`).
+
+## Sonuç (2026-09-13) — Sprint 3 Kapanışı
+
+Durum: VERIFIED
+
+Sprint 3'ün 6 alt görevinin tamamı tamamlandı:
+
+| Görev | Konu | Kümülatif test sayısı |
+|---|---|---|
+| QODR-0024 | Scan & Finding DB Şeması | 67 (17 Api + 50 Worker) |
+| QODR-0025 | Scan Orchestration | 75 (22 Api + 53 Worker) |
+| QODR-0026 | Finding Persistence & Listing API | 81 (28 Api + 53 Worker) |
+| QODR-0027 | Static Risk Score + Gate | 88 (35 Api + 53 Worker) |
+| QODR-0028 | Legacy Obsolescence Index | 99 (46 Api + 53 Worker) |
+| QODR-0029 | Finding Lifecycle + Suppression | **108** (55 Api + 53 Worker) |
+
+**Toplam: 108 otomatik test, hepsi geçiyor (Sprint 2 kapanışındaki 65'ten
++43 test).**
+
+Ortak kabul kriterlerinin durumu:
+1. ✅ Scan başlatıldığında tüm analyzer'lar çalışır, bulgular `Finding`
+   olarak DB'ye yazılır (QODR-0025/0026).
+2. ✅ `GET /api/scans/{scanId}/risk-score` 5 faktörlü ağırlıklı skor döner
+   (QODR-0027).
+3. ✅ Legacy Obsolescence Index doğru kategoriye düşer (QODR-0028).
+4. ✅ Gate kararı (Pass/Warn/Block + Critical-Security auto-override)
+   doğru üretilir (QODR-0027).
+5. ✅ Finding durum geçişleri v6.1 kurallarına uyar — gerekçe zorunluluğu,
+   90 gün sınırı, rol kontrolü, expiry job (QODR-0029).
+6. ✅ Fixture/entegrasyon testleriyle doğrulama yapıldı; ayrıca canlı
+   Podman stack'te her alt görev sonrası `podman compose build/up` ile
+   container'ların temiz başladığı doğrulandı.
+
+Açık kalan tek nokta: RabbitMQ gerektiren uçtan uca HTTP akışları
+(gerçek scan tetikleme → sonuç DB'ye yazma) bu sprintte, canlı stack'teki
+admin şifresinin bilinmemesi nedeniyle tam olarak yeniden doğrulanmadı
+(bkz. QODR-0025 sonuç notu); bunun yerine otomatik testler ve
+container'ların temiz başlaması ile dolaylı doğrulama yapıldı. Kullanıcı
+isterse admin şifresini paylaşıp tam HTTP akışını doğrulatabilir.
+
+Sonraki adım: v6.1 yol haritasındaki Sprint 4 (Report Engine, Policy
+Lite) — kullanıcı onayıyla planlanacak.
