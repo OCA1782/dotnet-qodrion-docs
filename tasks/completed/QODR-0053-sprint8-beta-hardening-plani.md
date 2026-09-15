@@ -102,7 +102,18 @@ karşılanıyor) — bu sprintte yalnızca **3-8. satırlar net-new iş**tir.
 | 3 | QODR-0056 | Performans Benchmark (50k-300k LOC) | QODR-0054, QODR-0055 | completed |
 | 4 | QODR-0057 | Windows Agent: Minimal Bileşen + Worker İletişim Sözleşmesi | Sprint 3 (Worker/RabbitMQ altyapısı) | completed |
 | 5 | QODR-0058 | Rapor Render Tamlık Testleri (DOCX/PDF/Markdown edge-case) | Sprint 6 (Report Center) | completed |
-| 6 | QODR-0059 | MVP Çıkış Kriterleri Son Doğrulama + Sprint 8/MVP Kapanışı | QODR-0054..0058 | backlog |
+| 6 | QODR-0059 | MVP Çıkış Kriterleri Son Doğrulama + Sprint 8/MVP Kapanışı | QODR-0054..0058 | completed |
+
+## Sprint 8 Sonuç (2026-09-15)
+
+Durum: **completed** — 6 alt görevin tamamı tamamlandı. MVP çıkış
+kriterleri kontrol listesi: 7 kategoriden 6'sı tam, 1'i (Risk — 22/30
+kural fiilen üretiliyor) kısmen karşılandı (gerekçeli, Faz 2 takip
+önerili). Detay: `docs/qodrion/architecture/
+qodr-0059-mvp-cikis-kriterleri-kontrol-listesi.md` ve
+`tasks/completed/QODR-0059-*.md`.
+
+Bu, v6.1 dokümanının kapsadığı MVP'nin (Sprint 0-8) kapanışıdır.
 
 Önerilen çalışma sırası: **0054 → 0055 → 0056** (sıralı — 0055/0056,
 0054'ün fixture/ground-truth altyapısını kullanır), **0057** ve **0058**

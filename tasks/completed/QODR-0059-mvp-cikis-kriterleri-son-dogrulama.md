@@ -83,3 +83,37 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+Tam kontrol listesi: `docs/qodrion/architecture/
+qodr-0059-mvp-cikis-kriterleri-kontrol-listesi.md`.
+
+Özet: bölüm 19'un 7 kategorisinden **6'sı tam karşılandı**
+(Product, Security, Report, Remediation, Quality, Documentation).
+**Risk kategorisi kısmen karşılandı**: v6.1'in hedeflediği "30 kural"
+yerine gerçekte yalnızca **22 kural** bir analyzer tarafından fiilen
+üretiliyor — `BuiltInRuleCatalog`'da tanımlı 5 Security kuralından
+4'ü (`SEC-002..005`: auth attribute, CORS, weak crypto, SQL injection)
+hiçbir zaman bir analyzer'a bağlanmamış (QODR-0055'te ampirik olarak
+keşfedildi, bu görevde teyit edildi). Bu, yeni analyzer geliştirme
+gerektiren bir Sprint-2-ölçekli iş olduğundan bu görevde düzeltilmedi
+— Faz 2 takip önerisi olarak dokümante edildi (kontrol listesinde
+detaylı).
+
+Kod değişikliği: Bu görevde yapılmadı (analiz/dokümantasyon
+görevidir; tespit edilen boşluk küçük bir düzeltme değil, ayrı bir
+takip görevi gerektiriyordu).
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | Her kategori için durum + gerekçe/kanıt belgelenir | ✅ Kontrol listesi (7/7 kategori) |
+| 2 | Sprint 8 kapanış session kaydı + MVP kapanış özeti | ✅ `sessions/2026/09/QODR-0059-2026-09-15.md` |
+| 3 | Karşılanmayan/kısmen kriterler için takip görevi ya da gerekçe | ✅ Risk kategorisi için Faz 2 takip önerisi (kontrol listesinde) |
+
+## Sprint 8 (Beta Hardening) tamamlandı
+
+`QODR-0053` → `QODR-0059` tüm alt görevleriyle tamamlandı. Bu, aynı
+zamanda v6.1 dokümanının kapsadığı **MVP'nin (Sprint 0-8) kapanışıdır**
+— v6.1 kendi ifadesiyle burada kapanıyor, sonraki çalışma doğrudan
+task/issue/sprint yürütme çıktılarıdır.
