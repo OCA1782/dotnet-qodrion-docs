@@ -101,7 +101,7 @@ karşılanıyor) — bu sprintte yalnızca **3-8. satırlar net-new iş**tir.
 | 2 | QODR-0055 | Zero-FP Baseline + Gerçek Repo Recall Doğrulaması | QODR-0054 | completed |
 | 3 | QODR-0056 | Performans Benchmark (50k-300k LOC) | QODR-0054, QODR-0055 | completed |
 | 4 | QODR-0057 | Windows Agent: Minimal Bileşen + Worker İletişim Sözleşmesi | Sprint 3 (Worker/RabbitMQ altyapısı) | completed |
-| 5 | QODR-0058 | Rapor Render Tamlık Testleri (DOCX/PDF/Markdown edge-case) | Sprint 6 (Report Center) | backlog |
+| 5 | QODR-0058 | Rapor Render Tamlık Testleri (DOCX/PDF/Markdown edge-case) | Sprint 6 (Report Center) | completed |
 | 6 | QODR-0059 | MVP Çıkış Kriterleri Son Doğrulama + Sprint 8/MVP Kapanışı | QODR-0054..0058 | backlog |
 
 Önerilen çalışma sırası: **0054 → 0055 → 0056** (sıralı — 0055/0056,
