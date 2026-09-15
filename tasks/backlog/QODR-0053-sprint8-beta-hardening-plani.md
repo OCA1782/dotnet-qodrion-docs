@@ -100,7 +100,7 @@ karşılanıyor) — bu sprintte yalnızca **3-8. satırlar net-new iş**tir.
 | 1 | QODR-0054 | Golden Risky Repo Fixture + Precision Ölçüm Harness | Sprint 1-6 (analyzer'lar) | completed |
 | 2 | QODR-0055 | Zero-FP Baseline + Gerçek Repo Recall Doğrulaması | QODR-0054 | completed |
 | 3 | QODR-0056 | Performans Benchmark (50k-300k LOC) | QODR-0054, QODR-0055 | completed |
-| 4 | QODR-0057 | Windows Agent: Minimal Bileşen + Worker İletişim Sözleşmesi | Sprint 3 (Worker/RabbitMQ altyapısı) | backlog |
+| 4 | QODR-0057 | Windows Agent: Minimal Bileşen + Worker İletişim Sözleşmesi | Sprint 3 (Worker/RabbitMQ altyapısı) | completed |
 | 5 | QODR-0058 | Rapor Render Tamlık Testleri (DOCX/PDF/Markdown edge-case) | Sprint 6 (Report Center) | backlog |
 | 6 | QODR-0059 | MVP Çıkış Kriterleri Son Doğrulama + Sprint 8/MVP Kapanışı | QODR-0054..0058 | backlog |
 
