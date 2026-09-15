@@ -90,7 +90,7 @@ ekranları) — ayrı bir plan dosyasında (QODR-0065) detaylandırılacaktır.
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
 | 1 | QODR-0061 | Foundation: Tailwind/shadcn kurulumu, layout/nav shell, auth guard, TanStack Query entegrasyonu | Yok | completed |
-| 2 | QODR-0062 | Project List/Dashboard + Import Wizard polish | QODR-0061 | backlog |
+| 2 | QODR-0062 | Project List/Dashboard + Import Wizard polish | QODR-0061 | completed |
 | 3 | QODR-0063 | Scan Setup + Scan Progress + Scan Result Overview | QODR-0061, QODR-0062 | backlog |
 | 4 | QODR-0064 | Finding List/Detail + Risk Dashboard | QODR-0061, QODR-0063 | backlog |
 
