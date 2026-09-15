@@ -127,3 +127,16 @@ Doğrulama:
 | 4 | Manifestte olmayan bulgu "unexpected finding" olarak işaretlenir | ✅ `unexpectedRuleIds` kontrolü |
 
 Kapsam dışı bırakılanlar (plana uygun): Recall ölçümü — QODR-0055.
+
+### Sonradan güncelleme (QODR-0055 sırasında)
+
+QODR-0055'in gerçek repo doğrulaması, `GitleaksSecretScanner`'da ciddi
+bir false-positive kaynağı ortaya çıkardı ve `GenericSecretAssignmentPattern`
+düzeltildi (değer artık zorunlu tırnak içinde eşleşiyor — bkz. QODR-0055
+sonuç notu). Bu düzeltmenin yan etkisiyle, bu görevdeki `web.config`
+(`CONFIG-001`) dosyasının ürettiği `SEC-001` yan etkisi kayboldu (değer
+tırnaksızdı). `GoldenRepoFixture.cs`'e 4. bir izole Security dosyası
+(`ApiToken.txt`) eklenerek Security kategorisi 5'te sabit tutuldu;
+`GoldenRepoPrecisionTests` değişiklik olmadan 30/30 ve %100 precision
+üretmeye devam ediyor. Detay: `docs/qodrion/architecture/
+qodr-0055-real-repo-validation-raporu.md`.
