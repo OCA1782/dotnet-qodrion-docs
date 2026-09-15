@@ -54,3 +54,34 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+Uygulanan:
+- Performans ölçümü: QODR-0055'te indirilmiş **Polly** reposu (105.925
+  LOC, 21 `.csproj`, 50k-300k/5-40 aralığında) üzerinde gerçek
+  `ScanOrchestrator.RunAsync` çalıştırılıp `Stopwatch` ile zamanlandı —
+  **ilk çalıştırma ~5 saniye** (hedef: 5-10 dakika, ~60-100x altında).
+- `src/Qodrion.Worker/ScanWorker.cs`: durum belirleme mantığı test
+  edilebilir statik `DetermineStatus(ScanOrchestrationResult)` metoduna
+  çıkarıldı (davranış değişmedi, yalnızca test edilebilirlik için
+  refactor).
+- `tests/Qodrion.Worker.Tests/ScanWorkerStatusTests.cs` (3 test):
+  `DetermineStatus`'un Failed/PartialCompleted/Completed durumlarını
+  doğru döndürdüğü doğrulandı.
+- `tests/Qodrion.Api.Tests/ScanResultConsumerPartialCompletedTests.cs`
+  (1 test): Worker'dan `Status="PartialCompleted"` gelen bir mesajın,
+  hayatta kalan analyzer bulgusuyla birlikte `ScanRun.Status =
+  PartialCompleted` olarak doğru persist edildiği doğrulandı (daha önce
+  hiçbir testte kapsanmıyordu).
+- Tam metodoloji + sonuçlar: `docs/qodrion/architecture/
+  qodr-0056-performans-benchmark-raporu.md`.
+
+Doğrulama:
+- `dotnet build`: 0 hata.
+- `dotnet test`: **241 toplam** (170 Api + 71 Worker) — hepsi geçti.
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | Seçilen repo için scan süresi ölçülür ve raporlanır | ✅ ~5s, hedefin çok altında |
+| 2 | Partial result davranışı entegrasyon testiyle doğrulanır | ✅ 2 test (Worker + Api katmanı) |
