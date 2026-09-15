@@ -54,7 +54,7 @@ kurulumu gerekmez.
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
 | 1 | QODR-0066 | Report Center Ekranı | Sprint 9 (foundation) | completed |
-| 2 | QODR-0067 | Remediation Plan / Diff Viewer Ekranı | Sprint 9 (foundation) | backlog |
+| 2 | QODR-0067 | Remediation Plan / Diff Viewer Ekranı | Sprint 9 (foundation) | completed |
 | 3 | QODR-0068 | Audit Log Ekranı | Sprint 9 (foundation) | backlog |
 | 4 | QODR-0069 | Settings Ekranı (RBAC/retention/policy/Windows Agent durumu + yeni backend endpoint'i) | Sprint 9 (foundation) | backlog |
 
