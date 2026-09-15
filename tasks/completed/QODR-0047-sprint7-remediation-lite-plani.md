@@ -126,11 +126,13 @@ talimat metni üretir. Bu sprintte bir rollback endpoint'i **yoktur**.
 
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
-| 1 | QODR-0048 | RemediationPlan/PatchRun DB Şeması + Remediation Uygunluk Kataloğu | Sprint 6 | backlog |
-| 2 | QODR-0049 | Remediation Plan API (create/approve/reject) + Audit | QODR-0048 | backlog |
-| 3 | QODR-0050 | Worker Patch Şablonları + Dry-Run Doğrulama Job'u | QODR-0048 | backlog |
-| 4 | QODR-0051 | Dry-Run Tetikleme Endpoint'i + Sonuç Consumer + Patch-Run API | QODR-0049, QODR-0050 | backlog |
-| 5 | QODR-0052 | PatchRun/Diff Artifact Retention Temizleme Job'u (180 gün) | QODR-0048 | backlog |
+| 1 | QODR-0048 | RemediationPlan/PatchRun DB Şeması + Remediation Uygunluk Kataloğu | Sprint 6 | completed |
+| 2 | QODR-0049 | Remediation Plan API (create/approve/reject) + Audit | QODR-0048 | completed |
+| 3 | QODR-0050 | Worker Patch Şablonları + Dry-Run Doğrulama Job'u | QODR-0048 | completed |
+| 4 | QODR-0051 | Dry-Run Tetikleme Endpoint'i + Sonuç Consumer + Patch-Run API | QODR-0049, QODR-0050 | completed |
+| 5 | QODR-0052 | PatchRun/Diff Artifact Retention Temizleme Job'u (180 gün) | QODR-0048 | completed |
+
+**Sprint 7 tamamlandı (2026-09-15)** — tüm alt görevler `completed`.
 
 Önerilen çalışma sırası: **0048 → 0049 → 0050 → 0051 → 0052** (0049 ve
 0050 birbirinden bağımsız olduğu için paralel de düşünülebilir, ama

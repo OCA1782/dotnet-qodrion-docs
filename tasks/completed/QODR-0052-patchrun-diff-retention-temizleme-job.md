@@ -50,3 +50,37 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+Uygulanan (planla birebir tutarlı, `ReportRetentionJob` deseni):
+- `Remediation/PatchRunRetentionJob.cs`: `BackgroundService` (24 saatlik
+  kontrol aralığı) + test edilebilir statik `RunOnceAsync(QodrionDbContext
+  db, TimeSpan retention, CancellationToken)`. 180 günden eski `PatchRun`
+  kayıtları: `DiffRef` doluysa dosya diskten silinir (yoksa sessizce
+  atlanır), ardından DB satırı silinir.
+- `Program.cs`: `AddHostedService<PatchRunRetentionJob>()` eklendi
+  (`RemediationResultConsumer` kaydından hemen sonra).
+- Testler: `PatchRunRetentionJobTests` (3) — 200 gün önce oluşturulmuş +
+  diff dosyalı kayıt silinir (dosya da silinir); 10 gün önce oluşturulmuş
+  kayıda dokunulmaz; `DiffRef=null` olan 181 gün önceki kayıt hatasız
+  silinir.
+
+Doğrulama:
+- `dotnet build`: 0 hata.
+- `dotnet test`: **234 toplam** (169 Api + 65 Worker) — hepsi geçti.
+- Podman: `api` imajı yeniden build edildi, tam stack ayağa kaldırıldı;
+  başlangıç retry/backoff'u dışında hata yok; `rabbitmqctl list_queues`
+  ile 6 kuyruğun sağlam kaldığı doğrulandı. Stack temizlendi (`podman
+  compose down`).
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | 180 günden eski `PatchRun` (+ diff dosyası) job tetiklendiğinde silinir | ✅ `PatchRunRetentionJobTests` |
+| 2 | 180 günden yeni bir kayda dokunulmaz | ✅ `PatchRunRetentionJobTests` |
+| 3 | `DiffRef` boş eski bir kayıt hatasız silinir | ✅ `PatchRunRetentionJobTests` |
+
+## Sprint 7 (Remediation Lite) tamamlandı
+
+`QODR-0048` → `QODR-0052` tüm alt görevleriyle tamamlandı. `QODR-0047`
+(sprint plan/indeks dosyası) da bu doğrultuda `completed`'e taşınabilir.
