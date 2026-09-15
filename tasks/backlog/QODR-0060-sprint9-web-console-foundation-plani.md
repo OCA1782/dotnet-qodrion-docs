@@ -89,7 +89,7 @@ ekranları) — ayrı bir plan dosyasında (QODR-0065) detaylandırılacaktır.
 
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
-| 1 | QODR-0061 | Foundation: Tailwind/shadcn kurulumu, layout/nav shell, auth guard, TanStack Query entegrasyonu | Yok | backlog |
+| 1 | QODR-0061 | Foundation: Tailwind/shadcn kurulumu, layout/nav shell, auth guard, TanStack Query entegrasyonu | Yok | completed |
 | 2 | QODR-0062 | Project List/Dashboard + Import Wizard polish | QODR-0061 | backlog |
 | 3 | QODR-0063 | Scan Setup + Scan Progress + Scan Result Overview | QODR-0061, QODR-0062 | backlog |
 | 4 | QODR-0064 | Finding List/Detail + Risk Dashboard | QODR-0061, QODR-0063 | backlog |
@@ -139,9 +139,21 @@ biri bir öncekinin layout/guard/query altyapısını kullanır.
   en az bir hata/boş-durum senaryosu.
 - Birim testi kapsamı bu sprintte sınırlıdır (frontend test altyapısı
   henüz yok) — her alt görev, en azından `npm run build`'ın başarılı
-  olduğunu ve manuel doğrulamanın yapıldığını kanıtlamalıdır. Bir test
-  çerçevesi (ör. Vitest + Testing Library) kurulumu, QODR-0061
-  (Foundation) kapsamına dahil edilebilir (o görevde karara bağlanır).
+  olduğunu ve manuel doğrulamanın yapıldığını kanıtlamalıdır.
+
+**Ortam notu (QODR-0061'de netleşen)**: Bu geliştirme makinesinde
+Node.js/npm kurulu değil — `npm run build`, Podman'ın `web/Dockerfile`
+build aşaması (`node:20-alpine`) üzerinden doğrulanıyor. Bu yüzden bir
+JS birim test çerçevesi (Vitest vb.) bu sprintte kurulmadı (yerelde
+interaktif çalıştırılamayacağından) — doğrulama Podman build + gerçek
+tarayıcı testiyle (Claude in Chrome eklentisi) yapılıyor.
+
+**Kritik keşif (QODR-0061'de bulunup düzeltildi)**: Api'de hiçbir zaman
+CORS yapılandırılmamıştı — gerçek bir tarayıcıdan ilk test denemesi bunu
+ortaya çıkardı (tarayıcı OPTIONS preflight'ına 405 dönüyordu, Web
+Console'un TÜM işlevselliğini bloke ediyordu). `AddCors`/`UseCors`
+eklenerek düzeltildi. Bu, bu sprintin PLAN aşamasında öngörülmemiş ama
+foundation'ın gerçek çalışması için zorunlu bir düzeltmeydi.
 
 ### Git izinleri
 
