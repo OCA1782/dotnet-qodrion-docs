@@ -72,7 +72,7 @@ yazılmaz, 90 gün retention) — bunların hiçbiri bu sprintte değişmez.
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
 | 1 | QODR-0071 | Anthropic Claude Provider + Config Altyapısı | Sprint 6 (AI Reasoning) | completed |
-| 2 | QODR-0072 | AI Response Safety Hardening (giden yanıt redaksiyonu + grounding kontrolü) | QODR-0071 | backlog |
+| 2 | QODR-0072 | AI Response Safety Hardening (giden yanıt redaksiyonu + grounding kontrolü) | QODR-0071 | completed |
 
 Önerilen çalışma sırası: sıralı (0071 → 0072) — 0072, 0071'in
 kurduğu gerçek sağlayıcı seçeneğiyle test edilir (Stub ile de test

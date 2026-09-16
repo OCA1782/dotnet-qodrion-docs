@@ -101,3 +101,72 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+### Uygulanan
+
+- **Giden yanıt redaksiyonu** (`AiEndpoints.cs`, yeni `ValidateAndRedactResponse`
+  yardımcı metodu): 3 completion endpoint'inin tamamı artık
+  `aiProvider.CompleteAsync(...)`'ten dönen ham metni doğrudan
+  kullanmıyor — önce `RedactionMiddleware.Redact(...)`'ten geçiriyor.
+  HTTP yanıtına yazılan `AiCompletionResponse.Text`, `PromptRun.
+  ResponseHash`'in hesaplandığı metin ve `AiResponseValidator`'a
+  verilen metin artık **hep aynı, redakte edilmiş metin**; ham metin
+  hiçbir yere yazılmıyor/hash'lenmiyor. `PromptRun.RedactionApplied`,
+  giden context redaksiyonu (`AiContextBuilder`'dan, Sprint 6) VEYA
+  gelen yanıt redaksiyonu true ise true (OR).
+- **Yeni `NeedsReview` nedeni**: yanıt tarafında redaksiyon
+  tetiklendiyse (`responseRedaction.RedactionApplied`), grounding/
+  forbidden-phrase kontrolünün sonucundan bağımsız olarak `Status`
+  `NeedsReview`'e zorlanır.
+- **Grounding kontrolü genişletildi** (`AiResponseValidator.cs`):
+  RuleId'ye ek olarak, context'in `Category` veya `Severity`'sinden
+  biri de yanıtta geçiyorsa "evidence içinde kalmış" kabul edilir
+  (RuleId tek başına eşleşmese bile). Forbidden-phrase/critical-area
+  kontrolü değişmedi.
+- 3 yeni test: `AiResponseValidatorTests.
+  Validate_ParaphrasedResponseMentioningCategoryAndSeverityNotRuleId_ReturnsOk`
+  (kabul kriteri 2), mevcut
+  `Validate_ResponseNotReferencingRuleId_ReturnsNeedsReview` regresyonsuz
+  geçmeye devam ediyor (kabul kriteri 3, hiçbir alan eşleşmiyor);
+  `AiEndpointsTests.
+  GenerateReportNarrative_FilePathContainsEmail_ResponseIsRedactedAndNeedsReview`
+  (kabul kriteri 1) — `FilePath` bilinçli olarak seçildi çünkü
+  `AiContextBuilder` yalnızca `Title`/`RemediationHint`'i redakte
+  ediyor; `FilePath` giden context'te asla redakte edilmediğinden,
+  Stub'ın yankıladığı yanıtta e-posta **tamamen ham** olarak
+  görünüyor — bu, yeni giden-yanıt redaksiyonunun gerçek, bağımsız bir
+  ikinci katman olduğunu (yalnızca zaten redakte edilmiş bir metni
+  gözlemlemediğini) kanıtlıyor.
+
+### Doğrulama
+
+- `dotnet build`: 0 hata.
+- `dotnet test tests/Qodrion.Api.Tests`: **200/200** geçti (regresyonsuz;
+  +2 yeni test, önceki 198'e ek).
+- Gerçek Podman stack, `Ai:Provider=Stub`: geçici bir scan run + finding
+  (`FilePath: "src/admin@example.com/Settings.cs"`) eklenip
+  `POST /api/ai/generate-report-narrative` çağrıldı. Yanıt metninde
+  `src/[REDACTED]/Settings.cs` göründü (ham e-posta hiçbir yerde yok),
+  `status: "NeedsReview"`. `GET /api/ai/prompt-runs/{id}` ile
+  `redactionApplied: true`, `status: "NeedsReview"` doğrulandı.
+  Doğrulama sonrası geçici satırlar (`PromptRuns`/`Findings`/
+  `ScanRuns`) veritabanından temizlendi.
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | Redakte edilmiş metin HTTP yanıtı + `ResponseHash`'e yazılır, `NeedsReview` olur | ✅ gerçek Podman stack'te doğrulandı |
+| 2 | Category/Severity eşleşen paraphrase `NeedsReview`'e düşmez | ✅ yeni testle doğrulandı |
+| 3 | Tamamen konudan sapmış yanıt hâlâ `NeedsReview` | ✅ mevcut test regresyonsuz geçti |
+| 4 | Forbidden-phrase kontrolü değişmeden çalışır | ✅ mevcut testler regresyonsuz geçti |
+
+### Sprint 11 kapanışı
+
+QODR-0071 ve QODR-0072'nin ikisi de tamamlandı — Sprint 11 (Faz 3'ün
+ilk sprint'i, Gerçek AI Sağlayıcı Entegrasyonu) kodca tamamen kapandı.
+Kalan tek açık kalem: kullanıcının gerçek bir Anthropic API anahtarı
+sağlaması ve `Ai:Provider=Anthropic` ile canlı bir uçtan uca doğrulama
+yapılması — bu, ayrı ve kısa bir doğrulama adımı olarak kullanıcı
+anahtarı sağladığında yapılacak (QODR-0071'in Sonuç bölümünde de
+belirtildi).
