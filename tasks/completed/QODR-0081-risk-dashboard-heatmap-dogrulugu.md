@@ -72,3 +72,49 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+Uygulanan:
+- `Findings/Dtos.cs`: `FindingsHeatmapCell(string Category, string Severity,
+  int Count)` — `Reports/ReportContentModel.RiskHeatmapCell` ile aynı
+  şekil, kasıtlı olarak ayrı bir DTO (modüller birbirine bağımlı değil).
+- `Findings/FindingEndpoints.cs`: `GET /api/scans/{scanId}/findings/heatmap`
+  — scan run'ın var olduğunu doğrular (404 aksi halde), tüm bulguları
+  (sayfalama yok) `GroupBy(Category, Severity)` ile veritabanında
+  aggregate eder. Mevcut findings-list endpoint'iyle aynı RBAC
+  (`RequireAuthorization()`, herhangi bir authenticated rol).
+- Web: `lib/api.ts`'e `FindingsHeatmapCell` tipi + `getScanFindingsHeatmap`;
+  `lib/queries/use-findings.ts`'e `useScanFindingsHeatmap` hook'u.
+- `risk-dashboard/page.tsx`: client-side `buildHeatmap()` artık sayfalanmış
+  finding listesi yerine sunucudan gelen aggregate hücrelerini topluyor;
+  `HEATMAP_MAX_FINDINGS` sabiti ve "ilk 200 bulguya dayanır" uyarı notu
+  kaldırıldı — heatmap artık her zaman tam ve doğru.
+- Test: `FindingEndpointsTests`'e 3 yeni senaryo — 250 bulgu (220
+  Security/Critical + 30 Legacy/Low) seed edilip aggregate toplamların
+  doğru olduğu doğrulanır (sayfalama limitine rağmen); bilinmeyen scan
+  için 404; token'sız istek için 401.
+
+Doğrulama:
+- `dotnet build` / `dotnet test`: 0 hata, **310 toplam** test (231 Api +
+  77 Worker + 2 WindowsAgent) — hepsi geçti (yeni 3 test dahil).
+- `podman compose build --no-cache web`: Next.js production build,
+  type-check ve `risk-dashboard` route derlemesi başarılı (0 hata).
+- `podman compose build api` + container yeniden oluşturma: API,
+  RabbitMQ/Postgres'e temiz bağlanıyor, log'larda hata yok.
+- Not: Gerçek tarayıcıda uçtan uca doğrulama (bu oturumda tarayıcı
+  otomasyonu mevcut değil) ve gerçek Postgres üzerinde canlı bir HTTP
+  smoke-test (kalıcı dev veritabanındaki mevcut admin hesabının oturum
+  bilgileri bilinmiyor) yapılamadı — aggregate sorgusu yalnızca
+  standart, EF Core/Npgsql tarafından iyi desteklenen üyeler kullanıyor
+  (`GroupBy` + `Count()` + enum `.ToString()`, özel bir C# metodu
+  çağrılmıyor — bkz. QODR-0004'teki bilinen "özel metot SQL'e çevrilemez"
+  hatasının aksine), ve otomatik test gerçek HTTP pipeline'ı üzerinden
+  (EF Core InMemory ile) endpoint'i uçtan uca doğruluyor.
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | 250 sahte bulgu için heatmap tüm bulguları doğru yansıtır | ✅ `FindingEndpointsTests` |
+| 2 | Yeni endpoint mevcut RBAC'ı korur | ✅ (aynı `RequireAuthorization()`, `ListFindings` ile tutarlı) |
+| 3 | Bilinmeyen scan run için 404 | ✅ `GetHeatmap_ForUnknownScan_ReturnsNotFound` |
+| 4 | "İlk 200 bulguya dayanır" uyarısı kaldırıldı, heatmap tam/doğru | ✅ `risk-dashboard/page.tsx` |
