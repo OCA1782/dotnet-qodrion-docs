@@ -1,0 +1,98 @@
+## QODR-0079 — Modernizasyon Roadmap'inin Rapora Otomatik Enjeksiyonu
+
+Tür: Feature
+Öncelik: High
+Tahmini efor: 0.5 gün
+Parent: QODR-0077 (Sprint 13 planı)
+Bağımlılık: QODR-0078 (AI Destekli Modernizasyon Roadmap Endpoint'i)
+
+Repository:
+- Code: `C:/PROJECTS/dotnet-qodrion` (`src/Qodrion.Api/Reports/`)
+- Docs: `C:/PROJECTS/docs/qodrion`
+
+Talep:
+Sprint 6'da (`QODR-0041`) ve tekrar Sprint 11'de (`QODR-0070`) bilinçli
+olarak ertelenen "AI narrative'in gerçek rapora enjekte edilmesi"
+boşluğunu kapatır. `ReportContentModel`'e yeni bir
+`ModernizationRoadmapSection` eklenir; `ReportGenerationWorker`'ın
+zaten arka planda, HTTP isteğinden bağımsız çalışması sayesinde,
+rapor üretimi sırasında (yalnızca Legacy bulgusu varsa) gerçek bir AI
+çağrısı yapılabilir.
+
+Mevcut durum:
+- `ReportContentBuilder.BuildAsync(db, scanRunId, ct)` tamamen
+  senkron/deterministik bir DB→model dönüşümü; hiçbir dış servise
+  bağımlı değil.
+- `ReportGenerationWorker.ProcessAsync`, her raporu kendi try/catch'i
+  içinde işliyor — bir raporun başarısızlığı kuyruğun geri kalanını
+  etkilemiyor (mevcut, değişmeyecek izolasyon ilkesi).
+- `TechnicalDebtSection`, Legacy bulgularının ham listesini taşıyor;
+  bir "plan" anlamı taşımıyor.
+
+Kapsam:
+- **`ReportContentModel`'e yeni bölüm**: `ModernizationRoadmapSection(
+  bool HasLegacyFindings, string? RoadmapText, string Status)` —
+  `Status`: `"Generated"` | `"SkippedNoLegacyFindings"` |
+  `"GenerationFailed"`.
+- **`ReportContentBuilder.BuildAsync` imzası değişir**: artık
+  `IAiProvider aiProvider` parametresi alır (DI ile
+  `ReportGenerationWorker`'dan geçirilir). Legacy bulgusu yoksa AI
+  hiç çağrılmaz (`Status = SkippedNoLegacyFindings`, `RoadmapText =
+  null`). Varsa, QODR-0078'in prompt/context oluşturma mantığı
+  (paylaşılabilir hale getirilmiş `PromptTemplateRegistry.
+  BuildModernizationRoadmapPrompt` + `AiContextBuilder`) yeniden
+  kullanılarak sağlayıcı çağrılır, yanıt `RedactionMiddleware` ile
+  redakte edilir (QODR-0072 deseniyle tutarlı — rapora asla ham,
+  redaksiyonsuz bir yanıt gömülmez).
+- **Hata izolasyonu**: AI çağrısı (sağlayıcı hatası, timeout, redakte
+  edilmiş ama boş bir yanıt vb.) başarısız olursa
+  `Status = GenerationFailed`, `RoadmapText = null` — **rapor
+  üretimi bütünüyle başarısız olmaz**, `ReportStatus.Completed`
+  olarak işaretlenmeye devam eder (yalnızca bu bölüm eksik/açıklayıcı
+  bir notla görünür).
+- **Renderer güncellemeleri**: `MarkdownReportRenderer`/
+  `DocxReportRenderer`/`PdfReportRenderer`, yeni bölümü (Status'a göre
+  uygun bir başlık/metin/"henüz üretilmedi" notuyla) render eder.
+- **`PromptRun` kaydı**: QODR-0078'deki gibi, `TemplateId =
+  "ModernizationRoadmap"` ile kaydedilir (audit/dedup, ham metin
+  yine saklanmaz — yalnızca hash).
+
+Kapsam dışı:
+- Kullanıcının rapor oluştururken roadmap'i manuel tetikleyip
+  tetiklememeyi seçebileceği bir toggle/parametre — bu sprintte
+  Legacy bulgusu varsa her zaman otomatik üretilir.
+- Web Console'da ayrı bir roadmap görüntüleme ekranı (QODR-0077'nin
+  kapsam dışı listesiyle tutarlı — rapor dosyasının içinde görünür).
+- Var olan geçmiş raporların yeniden üretilmesi/geriye dönük roadmap
+  eklenmesi.
+
+Kabul kriterleri:
+1. Legacy bulgusu olan bir scan run için üretilen rapor (Markdown/
+   DOCX/PDF), Legacy bulgulara dayalı bir modernizasyon roadmap
+   bölümü içerir.
+2. Legacy bulgusu olmayan bir scan run için rapor, roadmap bölümünü
+   "ilgili bulgu yok" notuyla atlar — hiçbir AI çağrısı yapılmaz
+   (sahte/fake `IAiProvider` ile çağrı sayısı `0` olarak doğrulanır).
+3. AI sağlayıcısı hata fırlattığında rapor **yine de** `Completed`
+   olarak tamamlanır; yalnızca roadmap bölümü "üretilemedi" notuyla
+   görünür (regresyon: mevcut per-rapor hata izolasyonu bozulmaz).
+4. Rapora gömülen roadmap metni, `RedactionMiddleware`'den geçmiş
+   metindir (QODR-0072 deseniyle tutarlı bir testle kanıtlanır).
+5. Mevcut 8 bölümün render'ı regresyonsuz çalışmaya devam eder.
+
+Doğrulama:
+- `dotnet test` — `ReportContentBuilderTests`'e yeni senaryolar
+  (Legacy bulgulu/bulgusuz, sağlayıcı hatası) + renderer testlerine
+  yeni bölümün göründüğünü doğrulayan asserts eklenir; mevcut testler
+  regresyonsuz geçer.
+- Gerçek Podman stack, `Ai:Provider=Stub`: Legacy bulgusu olan bir
+  scan run için `POST /api/scans/{id}/reports` (Markdown) çağrılır,
+  indirilen dosyada roadmap bölümünün göründüğü doğrulanır; Legacy
+  bulgusu olmayan bir scan run için bölümün "atlandı" notuyla
+  göründüğü doğrulanır.
+
+Git izinleri:
+- Değişiklik: Evet
+- Commit: Evet (kullanıcı onayıyla)
+- Push: Evet (kullanıcı onayıyla)
+- Branch/PR/Merge/Rebase: Hayır
