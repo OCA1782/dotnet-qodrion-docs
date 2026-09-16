@@ -52,7 +52,7 @@ ayrı bir görev olarak bırakılır (bkz. Kapsam dışı).
 |---|---|---|---|---|
 | 1 | QODR-0074 | Çoklu Custom Policy Pack + YAML İçe/Dışa Aktarma | Sprint 5 (Policy Lite) | completed |
 | 2 | QODR-0075 | Policy Governance Onay Akışı (Rol Bazlı Approval) | QODR-0074 | completed |
-| 3 | QODR-0076 | Web Console — Policy Yönetimi Ekranı Genişletmesi | QODR-0074, QODR-0075 | backlog |
+| 3 | QODR-0076 | Web Console — Policy Yönetimi Ekranı Genişletmesi | QODR-0074, QODR-0075 | completed |
 
 Önerilen çalışma sırası: sıralı (0074 → 0075 → 0076) — 0075, 0074'ün
 kurduğu çoklu-pack/aktivasyon mekanizmasını "öner/onayla" akışının
