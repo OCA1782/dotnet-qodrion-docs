@@ -56,12 +56,16 @@ kurulumu gerekmez.
 | 1 | QODR-0066 | Report Center Ekranı | Sprint 9 (foundation) | completed |
 | 2 | QODR-0067 | Remediation Plan / Diff Viewer Ekranı | Sprint 9 (foundation) | completed |
 | 3 | QODR-0068 | Audit Log Ekranı | Sprint 9 (foundation) | completed |
-| 4 | QODR-0069 | Settings Ekranı (RBAC/retention/policy/Windows Agent durumu + yeni backend endpoint'i) | Sprint 9 (foundation) | backlog |
+| 4 | QODR-0069 | Settings Ekranı (RBAC/retention/policy/Windows Agent durumu + yeni backend endpoint'i) | Sprint 9 (foundation) | completed |
 
 Önerilen çalışma sırası: 4 alt görev birbirinden bağımsızdır (hepsi
 yalnızca Sprint 9'un foundation'ına bağımlı) — paralel de
 düşünülebilir, ama tek session akışında sıralı ilerlenecek
 (0066 → 0067 → 0068 → 0069).
+
+**Sprint 10 durumu: tamamlandı** (4/4 alt görev completed). Bununla
+Faz 2'nin Web Console UI kapsamı (Sprint 9 + Sprint 10) tamamen
+kapandı.
 
 ### Kapsam dışı (bu sprint'te yapılmayacak)
 
