@@ -96,3 +96,78 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+### Uygulanan
+
+- **Refactor — `AiCompletionPostProcessor` (yeni, paylaşılan sınıf)**:
+  `AiEndpoints.cs`'teki `TryCompleteAsync`/`ValidateAndRedactResponse`/
+  `PersistPromptRunAsync`/`ComputeHash` private yardımcı metotları
+  buraya taşındı (public static). Artık iki bağımsız çağıran var
+  (`AiEndpoints` ve `ReportContentBuilder`) — ikinci gerçek tüketici
+  ortaya çıkınca kod tekrarı yerine paylaşılan bir sınıfa çıkarıldı
+  (QODR-0075'teki `ApplyRuleToggle`/`ActivatePackAsync` çıkarımıyla
+  aynı gerekçe). `AiEndpoints.cs` artık `using static
+  Qodrion.Api.Ai.AiCompletionPostProcessor;` ile bu metotları
+  değişiklik yapmadan çağırıyor.
+- **`ReportContentModel`'e yeni bölüm**: `ModernizationRoadmapSection
+  (HasLegacyFindings, RoadmapText, Status)` — `Status`:
+  `"Generated"` | `"SkippedNoLegacyFindings"` | `"GenerationFailed"`.
+- **`ReportContentBuilder.BuildAsync`**: artık `IAiProvider`/`ILogger`
+  parametresi alıyor. Legacy bulgusu yoksa AI'a hiç gidilmiyor
+  (`SkippedNoLegacyFindings`). Varsa QODR-0078'in aynı prompt/context
+  mantığı yeniden kullanılıyor, `AiCompletionPostProcessor` ile
+  redakte ediliyor, bir `PromptRun` kaydediliyor. Sağlayıcı hata
+  verirse (`TryCompleteAsync`'in `null` dönmesi) `GenerationFailed`
+  olarak işaretlenir — **exception rapor üretimine hiç yayılmaz**,
+  `ReportGenerationWorker`'ın kendi try/catch'i tetiklenmez.
+- **`ReportGenerationWorker`**: `IAiProvider`'ı DI scope'undan alıp
+  `BuildAsync`'e geçiriyor — arka plan işleyicinin zaten HTTP
+  isteğinden bağımsız olması sayesinde gerçek bir AI çağrısının
+  gecikmesi güvenle eklenebildi.
+- **3 renderer** (Markdown/DOCX/PDF): yeni bölümü `Status`'a göre
+  uygun bir metinle render ediyor.
+- **Test güncellemeleri/eklemeleri**: 6 mevcut test dosyasındaki
+  `ReportContentModel`/`BuildAsync` çağrı yerleri yeni parametreye
+  uyarlandı; 4 yeni test (`ReportContentBuilderTests.cs`): Legacy
+  bulgulu senaryoda roadmap üretimi, sağlayıcının **tam olarak bir kez**
+  çağrıldığının doğrulanması (call-counting fake), sağlayıcı hata
+  verdiğinde raporun yine de `GenerationFailed` durumuyla tamamlanması,
+  Legacy bulgusu olmayan senaryoda sağlayıcının **hiç** çağrılmadığının
+  doğrulanması (`UnreachableAiProvider` fake — çağrılırsa test fail
+  eder). Renderer testlerine de yeni bölümün göründüğünü doğrulayan
+  asserts eklendi.
+
+### Doğrulama
+
+- `dotnet build`: 0 hata.
+- `dotnet test tests/Qodrion.Api.Tests`: **228/228** geçti
+  (regresyonsuz; +2 net yeni test, önceki 226'ya ek — 6 mevcut testin
+  imza güncellemesi net test sayısını değiştirmedi).
+- Gerçek Podman stack, `Ai:Provider=Stub`: geçici bir Legacy bulgusu
+  eklenip gerçek `POST /api/reports` (Markdown) + `GET .../download`
+  ile bir rapor üretildi — indirilen dosyada "Modernization Roadmap"
+  bölümü, bulguyu ve LOI skorunu (38, Orta) içeren stub yanıtıyla
+  göründü. Legacy bulgusu olmayan ayrı bir scan run için aynı akış
+  çalıştırıldı — bölüm "No legacy findings — no modernization roadmap
+  needed." notuyla doğru şekilde atlandı. Doğrulama sonrası geçici
+  scan run/finding/report/PromptRun kayıtları temizlendi.
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | Legacy bulgulu rapor, roadmap bölümü içerir | ✅ gerçek Podman stack'te doğrulandı |
+| 2 | Legacy bulgusuz rapor, bölümü atlar; AI çağrısı yapılmaz | ✅ testle (call-counting fake) + gerçek stack'te doğrulandı |
+| 3 | Sağlayıcı hatasında rapor yine de `Completed` olur | ✅ testle doğrulandı |
+| 4 | Rapora gömülen metin redakte edilmiştir | ✅ `AiCompletionPostProcessor.ValidateAndRedactResponse` paylaşımı sayesinde otomatik (QODR-0072'yle aynı mekanizma) |
+| 5 | Mevcut 8 bölümün render'ı regresyonsuz | ✅ 228/228 testle doğrulandı |
+
+### Sprint 13 kapanışı
+
+QODR-0078 + QODR-0079 tamamlandı — Sprint 13 (Faz 3'ün üçüncü
+sprint'i, Legacy Modernization Roadmap) kodca tamamen kapandı. Sprint
+6'da ve tekrar Sprint 11'de ertelenen "AI narrative'in gerçek rapora
+enjeksiyonu" boşluğu artık kapatıldı — ileride başka bir AI narrative'i
+(ör. `generate-report-narrative`'in kendisi) rapora enjekte etmek
+istenirse, bu görevde kurulan desen (arka plan worker'da senkron AI
+çağrısı + hata izolasyonu) doğrudan tekrar kullanılabilir.

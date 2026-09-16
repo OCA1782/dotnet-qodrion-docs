@@ -67,7 +67,7 @@ boşluğu kapatıyor.
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
 | 1 | QODR-0078 | AI Destekli Modernizasyon Roadmap Endpoint'i | Sprint 6 (AI Reasoning), Sprint 11 (Anthropic Provider) | completed |
-| 2 | QODR-0079 | Roadmap'in Rapora Otomatik Enjeksiyonu | QODR-0078 | backlog |
+| 2 | QODR-0079 | Roadmap'in Rapora Otomatik Enjeksiyonu | QODR-0078 | completed |
 
 Önerilen çalışma sırası: sıralı (0078 → 0079) — 0079, 0078'in
 prompt/context oluşturma mantığını rapor üretim akışında yeniden
