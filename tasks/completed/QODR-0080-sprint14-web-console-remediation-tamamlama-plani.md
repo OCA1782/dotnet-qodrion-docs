@@ -72,9 +72,9 @@ küçük ve birbirinden bağımsız kalemlerin bir grab-bag'i**. Araştırma
 
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
-| 1 | QODR-0081 | Risk Dashboard Heatmap Doğruluğu (Gerçek Aggregate Endpoint) | Sprint 9 (QODR-0064) | backlog |
-| 2 | QODR-0082 | Custom Gate Threshold Editor | Sprint 5 (Risk modülü) | backlog |
-| 3 | QODR-0083 | Küçük Düzeltmeler — Retention Metni + 4. Remediation Şablonu | Sprint 7, Sprint 10 | backlog |
+| 1 | QODR-0081 | Risk Dashboard Heatmap Doğruluğu (Gerçek Aggregate Endpoint) | Sprint 9 (QODR-0064) | completed |
+| 2 | QODR-0082 | Custom Gate Threshold Editor | Sprint 5 (Risk modülü) | completed |
+| 3 | QODR-0083 | Küçük Düzeltmeler — Retention Metni + 4. Remediation Şablonu | Sprint 7, Sprint 10 | completed |
 
 Bu üç alt görev birbirinden bağımsızdır (paralel de yapılabilir);
 önerilen sıra yalnızca risk/etki büyüklüğüne göre (bug fix → yeni
@@ -97,4 +97,18 @@ Bu üç alt görev birbirinden bağımsızdır (paralel de yapılabilir);
 ### Not
 
 Bu plan dosyası bir indekstir; her alt görev kendi `QODR-00XX`
-dosyasında detaylandırılmıştır (`tasks/backlog/`).
+dosyasında detaylandırılmıştır (`tasks/completed/`).
+
+## Sonuç — Sprint 14 kapandı
+
+Üç alt görev de tamamlandı (2026-09-16/17): QODR-0081 (server-side
+heatmap aggregate endpoint), QODR-0082 (tenant başına gate threshold
+editörü), QODR-0083 (retention metni düzeltmesi + 4. remediation
+şablonu `QD-DOCKER-SEC-002`→`DockerfileHealthcheck`). Toplam test
+sayısı Sprint 14 başlangıcındaki 310'dan **330**'a çıktı (249 Api + 79
+Worker + 2 WindowsAgent). Her üç görevde de gerçek Podman stack
+(build+restart, temiz log doğrulaması) yapıldı; tam tarayıcı E2E'si
+(gerçek scan tetikleme, gerçek remediation dry-run) bu oturumda
+mevcut olmayan tarayıcı otomasyonu ve kalıcı dev DB'nin bilinmeyen
+admin oturum bilgisi nedeniyle yapılamadı — her görevin kendi Sonuç
+bölümünde ayrıca not edildi.

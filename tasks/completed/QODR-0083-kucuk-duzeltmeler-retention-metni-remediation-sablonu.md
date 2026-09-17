@@ -78,3 +78,50 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+### Kalem 1 — Retention metni düzeltmesi
+
+`web/components/settings/retention-tab.tsx`: metin artık Report/PatchRun
+için 180 gün, PromptRun için 90 gün olarak ayrı ayrı doğru gösteriyor
+(önceki metin ikisini de "180 gün" olarak birleştiriyordu). Üstteki
+kod-yorumu da aynı şekilde düzeltildi. Kod tarafında (retention job'ları)
+hiçbir değişiklik yok — plana uygun, yalnızca UI metni.
+
+### Kalem 2 — 4. remediation şablonu: `QD-DOCKER-SEC-002`
+
+- `RemediationRuleCatalog.cs`: `QD-DOCKER-SEC-002` →
+  `DockerfileHealthcheckTemplate` eşlemesi eklendi.
+- `PatchTemplateRegistry.cs`: `ApplyDockerfileUser` ve yeni
+  `DockerfileHealthcheck` ihtiyacı aynı yapıyı paylaştığı için ortak bir
+  `ApplyDockerfileInsertion(rootPath, finding, directiveLine)` metoduna
+  refactor edildi (son `FROM` stage'inden sonra tek satır ekleme —
+  `DockerfileUser` için `"USER app"`, `DockerfileHealthcheck` için
+  `"HEALTHCHECK CMD curl -f http://localhost/ || exit 1"`). Public sabit
+  adları (`DockerfileUserTemplate` vb.) değişmedi, mevcut test/kod çağrı
+  yerleri regresyonsuz geçti.
+- Test: `RemediationRuleCatalogTests`'e 1 yeni `InlineData` satırı;
+  `PatchTemplateRegistryTests`'e 2 yeni test (`DockerfileHealthcheck`
+  başarı senaryosu + `FROM` yokken başarısızlık senaryosu).
+
+Doğrulama:
+- `dotnet build` / `dotnet test`: 0 hata, **330 toplam** test (249 Api +
+  79 Worker + 2 WindowsAgent) — hepsi geçti (yeni 3 test dahil).
+- `podman compose build --no-cache web`: Next.js build başarılı (metin
+  değişikliği için).
+- `podman compose build api worker` + container restart (api, worker,
+  web): temiz başlangıç, log'larda hata yok.
+- Not: `QD-DOCKER-SEC-002` bulgusu için gerçek bir remediation plan +
+  dry-run akışının uçtan uca (gerçek Worker/RabbitMQ ile) doğrulanması
+  bu oturumda yapılamadı — QODR-0081/0082 ile aynı sınırlama (tarayıcı
+  otomasyonu yok, kalıcı dev DB'nin admin oturum bilgisi bilinmiyor).
+  Şablon mantığı, `DockerfileUser` ile aynı, zaten üretimde doğrulanmış
+  koda dispatch olduğu için (`ApplyDockerfileInsertion` ortak metodu)
+  risk düşük; fixture tabanlı birim testleri diff/insertion doğruluğunu
+  kanıtlıyor.
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | Retention sekmesi PromptRun için doğru süreyi (90 gün) gösterir | ✅ `retention-tab.tsx` |
+| 2 | `QD-DOCKER-SEC-002` için plan+dry-run üretilen diff doğru HEALTHCHECK ekler | ✅ `PatchTemplateRegistryTests` (birim test; tam E2E yapılmadı, yukarıya bkz.) |
