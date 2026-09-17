@@ -80,3 +80,60 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+**Kapsam düzeltmesi (implementasyon sırasında ortaya çıktı)**: Bu görev
+dosyasının kendisi (ve orijinal Sprint 6 tasarımı) `mark-review`
+endpoint'ini yanlış yorumlamıştı — "İncelendi İşaretle" (mark as
+reviewed) sanılmıştı. Gerçekte `POST /api/ai/prompt-runs/{id}/mark-review`,
+status'u **`NeedsReview`'e AYARLAR** (bir incelemeyi çözmez/temizlemez)
+— Admin/Approver'ın bir kaydı manuel olarak "gözden geçirilmesi
+gerekiyor" diye **işaretlemesi** içindir (ör. redaksiyon uygulanmamış
+ama şüpheli görünen bir `Ok` kaydını flag'lemek için). Web Console'da
+buton bu yüzden **tersine** tasarlandı: "İncelemeye Al" butonu yalnızca
+hâlâ `Ok` durumundaki satırlarda gösterilir (zaten `NeedsReview` olan
+bir satırı tekrar işaretlemek anlamsız bir no-op olurdu). Kod tarafında
+da isimlendirme düzeltildi: `markPromptRunReviewed`/`useMarkPromptRunReviewed`
+→ `flagPromptRunForReview`/`useFlagPromptRunForReview`.
+
+Uygulanan:
+- **`GET /api/ai/prompt-runs`** (`AdminOrApprover` — mevcut tekil `GET`
+  ile aynı RBAC): `db.Tenants.FirstAsync()` ile tenant'a göre filtrelenir
+  (`AuditEndpoints`'te olmayan ama `PromptRun.TenantId` alanı zaten var
+  olduğu için burada eklenen bir izolasyon katmanı), opsiyonel
+  `templateId`/`status` filtreleri (`status` geçersizse `400`),
+  `skip`/`take` sayfalama (`AuditEndpoints` ile birebir aynı desen,
+  `take` `1-200` aralığında clamp'lenir), `CreatedAtUtc`'ye göre azalan
+  sırada döner. **Not**: sorgu sonucu önce `ToListAsync()` ile
+  materyalize edilip SONRA `.Select(ToResponse)` ile bellekte map'leniyor
+  — projede daha önce tespit edilmiş "özel C# metodu EF LINQ sorgusunda
+  SQL'e çevrilemez" hatasından (QODR-0004) kaçınmak için.
+- Web: `lib/api.ts`'e `PromptRunResponse`/`PromptRunFilters`/
+  `listPromptRuns`/`flagPromptRunForReview`; `lib/queries/use-ai.ts`'e
+  `usePromptRuns`/`useFlagPromptRunForReview`; yeni `/prompt-runs` sayfası
+  (`/audit-logs` ile birebir aynı yerleşim/filtre/sayfalama deseni),
+  ana navigasyona "AI Geçmişi" bağlantısı eklendi (`isAdminOrApprover`
+  ile aynı görünürlük kuralı — backend RBAC'ıyla tutarlı).
+- Test: `AiEndpointsTests.cs`'e 4 yeni senaryo (liste + filtreler +
+  sıralama, geçersiz status → 400, RBAC, tenant izolasyonu — QODR-0074'teki
+  regresyon testiyle aynı desen).
+
+Doğrulama:
+- `dotnet build` / `dotnet test`: 0 hata, **349 toplam** test (259 Api +
+  88 Worker + 2 WindowsAgent) — hepsi geçti (yeni 4 test dahil).
+- `podman compose build --no-cache web`: Next.js build + type-check
+  başarılı (`/prompt-runs` route yeni oluşturuldu, 6.41 kB).
+- `podman compose build api` + container restart (api, web): temiz
+  başlangıç, log'larda hata yok.
+- `curl` ile canlı api container'a karşı: token'sız `GET
+  /api/ai/prompt-runs` → 401 (routing doğrulandı).
+- Not: Gerçek tarayıcıda görsel doğrulama bu oturumda yapılamadı —
+  Sprint 14/15/16'nın diğer tüm görevleriyle aynı sınırlama.
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | Liste en yeniden en eskiye sıralı, filtreler doğru çalışır | ✅ `ListPromptRuns_ReturnsNewestFirst_...` |
+| 2 | Admin olmayan/Approver olmayan roller 403 alır | ✅ `ListPromptRuns_RequiresAdminOrApprover` |
+| 3 | Web'de liste + aksiyon butonu çalışır | ✅ Kod incelemesi + type-check (buton anlamı düzeltildi, yukarıya bkz.; gerçek tarayıcı yok) |
+| 4 | Farklı tenant'ın PromptRun'ları görünmez | ✅ `ListPromptRuns_DoesNotLeakAnotherTenantsPromptRuns` |
