@@ -95,3 +95,51 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+Uygulanan:
+- `ReportContentModel.cs`: `NarrativeSection(string? NarrativeText,
+  string Status)` — `Status`: `"Generated"` | `"SkippedNoFindings"` |
+  `"GenerationFailed"`. `ReportContentModel`'e 10. bölüm olarak eklendi.
+- `ReportContentBuilder.cs`: yeni `BuildNarrativeAsync` — `Modernization
+  RoadmapAsync` ile birebir aynı hata izolasyonu deseni, ama **tüm
+  bulgular** (yalnızca Legacy değil) context olarak kullanılır
+  (`PromptTemplateRegistry.BuildGenerateReportNarrativePrompt` — Sprint
+  6'daki bağımsız endpoint'le aynı şablon). `BuildAsync` artık her iki
+  bölüm için de (Roadmap + Narrative) ayrı ayrı `IAiProvider` çağırır.
+- 3 renderer'a (`Markdown`/`Docx`/`Pdf`) `AppendNarrative` eklendi —
+  `AppendModernizationRoadmap`'in hemen ardından, `AppendEvidenceAppendix`'ten
+  önce.
+- Test: `ReportContentBuilderTests.cs`'e 2 yeni test
+  (`BuildAsync_WithNonLegacyFindingsOnly_SkipsRoadmapButStillGeneratesNarrative`
+  — Narrative'in Roadmap'ten daha geniş kapsamını kanıtlar;
+  `BuildAsync_NarrativeWithEmailInFilePath_IsRedactedInEmbeddedText` —
+  redaksiyon katmanının rapora gömülen metinde de çalıştığını kanıtlar)
+  + mevcut 4 teste yeni `Narrative` assert'leri eklendi (`CallsAiProviderExactlyOnce`
+  testi artık `2` bekliyor — Roadmap + Narrative birlikte). Renderer
+  testlerinde (`Markdown`/`Docx`/`Pdf`/`EdgeCase`) yeni zorunlu
+  `NarrativeSection` argümanı 10 constructor çağrısına eklendi.
+
+Doğrulama:
+- `dotnet build` / `dotnet test`: 0 hata, **351 toplam** test (261 Api +
+  88 Worker + 2 WindowsAgent) — hepsi geçti (yeni 2 test + güncellenen
+  4 test dahil).
+- `podman compose build api` + container restart: temiz başlangıç,
+  log'larda hata yok.
+- Not: Gerçek Podman stack üzerinden `POST /api/scans/{id}/reports`
+  çağrısıyla uçtan uca doğrulama (indirilen dosyada narrative bölümünün
+  gerçekten göründüğünü teyit etme) bu oturumda yapılamadı — Sprint
+  14-16'nın tüm görevleriyle aynı sınırlama (bilinmeyen dev DB admin
+  oturum bilgisi). `ReportContentBuilderTests`'in doğrudan `BuildAsync`
+  çağrısı + renderer testlerinin dosya içeriği assert'leri, aynı kod
+  yolunu (yalnızca gerçek bir HTTP isteği + kuyruk olmadan) uçtan uca
+  kapsıyor.
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | Bulgulu scan run raporunda narrative bölümü | ✅ `BuildAsync_WithFullData_...` + renderer testleri |
+| 2 | Bulgusuz scan run'da "atlandı" notu, AI çağrısı yok | ✅ `BuildAsync_WithNoFindingsOrRiskScore_...` (`UnreachableAiProvider`) |
+| 3 | Sağlayıcı hatasında rapor yine Completed, yalnızca bölüm eksik | ✅ `BuildAsync_WhenAiProviderThrows_...` |
+| 4 | Rapora gömülen narrative redakte edilmiş | ✅ `BuildAsync_NarrativeWithEmailInFilePath_...` |
+| 5 | Mevcut 9 bölümün render'ı regresyonsuz | ✅ Tüm mevcut renderer testleri geçti |
