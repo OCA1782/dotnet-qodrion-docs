@@ -72,3 +72,34 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+Uygulanan (yalnızca frontend — backend'de hiçbir değişiklik gerekmedi):
+- `lib/api.ts`: `explainFinding(findingId)` + `suggestRemediation(findingId)`
+  (mevcut `AiCompletionResponse` tipini kullanır).
+- `lib/queries/use-ai.ts`: `useExplainFinding()` + `useSuggestRemediation()`.
+- `finding-detail-dialog.tsx`: yeni `FindingAiActions` alt bileşeni
+  (dialog `key={finding.id}` ile her finding değişiminde state'i sıfırlar)
+  — "Açıkla" butonu her zaman görünür, "Remediation Öner" yalnızca
+  `canManageProjects(role)` (Admin/Reviewer, backend'in `AdminOrReviewer`'ıyla
+  birebir aynı) true ise görünür. İki aksiyon tamamen bağımsız state'e
+  sahip (aynı anda ikisi de sonuç gösterebilir).
+
+Doğrulama:
+- `podman compose build --no-cache web`: Next.js build + type-check
+  başarılı (`/scans/[scanId]/findings` route 8.81 kB → 9.17 kB).
+- Container restart (web): temiz başlangıç, log hatası yok.
+- Backend değişmediği için `dotnet test` yeniden çalıştırılmadı; bu iki
+  endpoint Sprint 6'dan beri kendi testleriyle (`AiEndpointsTests.cs`)
+  kapsanıyor ve önceki görevlerde regresyonsuz geçmeye devam ediyor.
+- Not: Gerçek tarayıcıda uçtan uca doğrulama bu oturumda yapılamadı —
+  Sprint 14/15'in tüm görevleriyle aynı sınırlama (tarayıcı otomasyonu
+  yok, kalıcı dev DB'nin admin oturum bilgisi bilinmiyor).
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | Herhangi bir rol "Açıkla" butonunu görüp kullanabilir | ✅ Kod incelemesi + type-check (gerçek tarayıcı yok) |
+| 2 | Yalnızca Admin/Reviewer "Remediation Öner" görür | ✅ `canManageProjects` ile gated |
+| 3 | Sağlayıcı hatasında okunabilir hata, dialog çökmez | ✅ `result.ok` kontrolü + hata metni (mevcut desenle tutarlı) |
+| 4 | Bilinmeyen finding için mevcut davranış değişmez | ✅ Yeni bileşen yalnızca `finding` yüklendikten sonra render edilir |
