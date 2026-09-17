@@ -58,3 +58,31 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+Uygulanan (yalnızca frontend — backend'de hiçbir değişiklik gerekmedi):
+- `lib/api.ts`: `generateReportNarrative(scanId)`.
+- `lib/queries/use-ai.ts`: `useGenerateReportNarrative()`.
+- `components/scans/report-narrative-control.tsx` (yeni,
+  `ModernizationRoadmapControl` ile birebir aynı desen).
+- `reports/page.tsx`: "Yeni Rapor" kartının hemen altına "AI Narrative"
+  kartı eklendi, aynı `canManage` (`AdminOrReviewer`) kontrolüyle gated.
+
+Doğrulama:
+- `podman compose build --no-cache web`: Next.js build + type-check
+  başarılı (0 hata; genel bundle boyutlarında küçük kayma gözlendi —
+  Next.js'in paylaşılan chunk optimizasyonundan kaynaklanan beklenen bir
+  yan etki, hata değil).
+- Container restart (web): temiz başlangıç, log hatası yok.
+- Backend değişmediği için `dotnet test` yeniden çalıştırılmadı; bu
+  endpoint Sprint 6'dan beri kendi testleriyle kapsanıyor.
+- Not: Gerçek tarayıcıda uçtan uca doğrulama bu oturumda yapılamadı —
+  Sprint 14/15/16'nın diğer görevleriyle aynı sınırlama.
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | Admin/Reviewer "Narrative Oluştur" görüp kullanabilir | ✅ Kod incelemesi + type-check (gerçek tarayıcı yok) |
+| 2 | Approver/Viewer butonu görmez | ✅ `canManage` ile gated |
+| 3 | Bulgusuz scan run için okunabilir 400 hatası | ✅ `result.ok` kontrolü + mevcut backend davranışı (regresyonsuz) |
+| 4 | Sağlayıcı hatasında okunabilir hata, sayfa çökmez | ✅ Aynı `Alert` deseni |
