@@ -52,9 +52,9 @@ girilmez).
 
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
-| 1 | QODR-0085 | Security Analyzer Boşluğu (`QD-DOTNET-SEC-002..005`) | Sprint 2 (QODR-0011/0017) | backlog |
-| 2 | QODR-0086 | PolicyPack Rule-Level Diff (Change Request + Import Preview) | Sprint 12 (QODR-0074/0075/0076) | backlog |
-| 3 | QODR-0087 | Modernization Roadmap UI Ekranı (dar kapsam) | Sprint 13 (QODR-0078/0079) | backlog |
+| 1 | QODR-0085 | Security Analyzer Boşluğu (`QD-DOTNET-SEC-002..005`) | Sprint 2 (QODR-0011/0017) | completed |
+| 2 | QODR-0086 | PolicyPack Rule-Level Diff (Change Request + Import Preview) | Sprint 12 (QODR-0074/0075/0076) | completed |
+| 3 | QODR-0087 | Modernization Roadmap UI Ekranı (dar kapsam) | Sprint 13 (QODR-0078/0079) | completed |
 
 Bu üç alt görev birbirinden bağımsızdır (paralel de yapılabilir);
 önerilen sıra risk/etki büyüklüğüne göre (analyzer doğruluğu →
@@ -106,4 +106,21 @@ governance UX → yeni bir UI yüzeyi).
 ### Not
 
 Bu plan dosyası bir indekstir; her alt görev kendi `QODR-00XX`
-dosyasında detaylandırılmıştır (`tasks/backlog/`).
+dosyasında detaylandırılmıştır (`tasks/completed/`).
+
+## Sonuç — Sprint 15 kapandı
+
+Üç alt görev de tamamlandı (2026-09-17): QODR-0085 (4 eksik Security
+kuralı için yeni `SecurityAnalyzer`, 22→26 fiilen üretilen benzersiz
+`RuleId`), QODR-0086 (PolicyPack kural-seviyesi diff — hem change
+request review hem YAML import önizlemesi için; ayrıca daha önce hiç
+açığa çıkmayan önerinin gerçek içeriğini gösterme boşluğu da kapatıldı),
+QODR-0087 (Modernization Roadmap UI ekranı — Web Console'daki ilk
+AI-tetiklemeli ekran, dar kapsamda). Toplam test sayısı Sprint 15
+başlangıcındaki 330'dan **345**'e çıktı (255 Api + 88 Worker + 2
+WindowsAgent — QODR-0087 saf frontend olduğu için test eklemedi).
+Her görevde gerçek Podman stack (build+restart, temiz log doğrulaması,
+`curl` ile RBAC smoke-test) yapıldı; tam tarayıcı E2E'si bu oturumda
+mevcut olmayan tarayıcı otomasyonu ve kalıcı dev DB'nin bilinmeyen
+admin oturum bilgisi nedeniyle hiçbirinde yapılamadı — her görevin
+kendi Sonuç bölümünde ayrıca not edildi (Sprint 14 ile aynı sınırlama).

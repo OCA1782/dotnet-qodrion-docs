@@ -93,3 +93,51 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+Uygulanan (yalnızca frontend — backend'de hiçbir değişiklik gerekmedi,
+`POST /api/ai/generate-modernization-roadmap` Sprint 13'ten (QODR-0078)
+beri değişmeden çalışıyor):
+- `lib/api.ts`: `AiCompletionResponse` tipi + `generateModernizationRoadmap(scanId)`.
+- `lib/queries/use-ai.ts` (yeni dosya): `useGenerateModernizationRoadmap()`.
+- `components/scans/modernization-roadmap-control.tsx` (yeni):
+  `GenerateReportControl` ile aynı trigger+sonuç deseni — roadmap
+  senkron üretildiği için polling yok; başarı/hata durumları `result.ok`
+  üzerinden `Alert`/`<pre>`-benzeri (`whitespace-pre-wrap`) gösterim.
+- `scans/[scanId]/page.tsx`: yeni `ModernizationRoadmapSection` —
+  `ReportSection` ile aynı yerleşim, `canManageProjects` (backend'in
+  `Policies.AdminOrReviewer`'ıyla birebir aynı rol seti) ile gated.
+
+**Kabul kriteri #2 kararı (implementasyon sırasında verildi)**: "bölüm
+hiç gösterilmez" seçeneği uygulandı — buton her zaman gösterilip 400
+hatasının kullanıcıya yansıtılması yerine, `useScanFindings(scanId,
+{category: "Legacy", take: 1})` ile gerçek bir Legacy bulgusu varlığı
+kontrol edilir, yoksa bölüm hiç render edilmez. **Önemli tasarım
+notu**: `RiskScoreResponse.legacyObsolescenceIndex`'i bu kontrol için
+kullanmadım — `LegacyObsolescenceIndexCalculator`'ın "Build Ortamı
+Bağımlılığı" faktörü (%15 ağırlık, sabit/nötr varsayılan 50) nedeniyle
+bu indeks **hiç Legacy bulgusu olmasa bile her zaman >0** çıkıyor
+(`0.15 * 50 = 7.5`), bu yüzden var/yok kontrolü için güvenilir bir
+sinyal değil. Bunun yerine mevcut `GET .../findings?category=Legacy&take=1`
+endpoint'i (yeni bir backend değişikliği gerektirmeden) kullanıldı.
+
+Doğrulama:
+- `podman compose build --no-cache web`: Next.js build + type-check
+  başarılı (`/scans/[scanId]` route 3.06 kB → 3.49 kB, yeni bölüm dahil).
+- Container restart (web): temiz başlangıç, log hatası yok.
+- Backend değişmediği için `dotnet test` yeniden çalıştırılmadı (bu
+  görevde hiçbir `.cs` dosyası değiştirilmedi); QODR-0078'in kendi
+  testleri (`ModernizationRoadmapEndpointTests.cs`, 5 test) zaten bu
+  endpoint'i kapsıyor ve önceki görevlerde regresyonsuz geçmeye devam
+  ediyor.
+- Not: Gerçek tarayıcıda uçtan uca doğrulama (Legacy bulgulu bir scan'de
+  butona tıklama, stub yanıtının göründüğünü teyit etme) bu oturumda
+  yapılamadı — QODR-0081/0082/0083/0085/0086 ile aynı sınırlama.
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | Legacy bulgulu scan'de buton görünür, tıklanınca roadmap gösterilir | ✅ Kod incelemesi + type-check (gerçek tarayıcı yok) |
+| 2 | Legacy bulgusu yoksa davranış | ✅ Bölüm hiç gösterilmez (kararlaştırılan yaklaşım) |
+| 3 | Approver/Viewer bölümü/butonu görmez | ✅ `canManageProjects` ile gated |
+| 4 | Sağlayıcı hatasında okunabilir hata, sayfa çökmez | ✅ `result.ok` kontrolü + `Alert` (mevcut `GenerateReportControl` deseniyle tutarlı) |
