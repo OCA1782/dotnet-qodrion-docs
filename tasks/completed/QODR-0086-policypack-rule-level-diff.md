@@ -115,3 +115,70 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+Uygulanan:
+- `PolicyLite/Dtos.cs`: `PolicyChangeRequestResponse`'a `ProposedIsEnabled`/
+  `RuleTitle` (RuleToggle) ve `TargetPackName`/`TargetPackVersion`
+  (PackActivation) eklendi; yeni `PolicyRuleDiffEntry(RuleId, ChangeType,
+  Title, CurrentSeverity, ProposedSeverity, CurrentEnabled, ProposedEnabled)`.
+- `PolicyEndpoints.cs`:
+  - `GET /api/policies/packs/{id}/diff` (`AdminOrReviewerOrApprover` —
+    mevcut `GET .../packs` ile aynı, görev dosyasındaki "Admin-only"
+    notu düzeltildi: gerçek precedent `AdminOrReviewerOrApprover`).
+    Hedef pack'in kurallarını tenant'ın aktif pack'iyle karşılaştırır.
+  - `POST /api/policies/packs/preview-diff` (`AdminOnly` — import
+    akışıyla tutarlı): YAML gövdesini `PolicyPackYamlSerializer.Parse`
+    ile ayrıştırır, **hiçbir şey persist etmeden** aynı diff şeklini
+    döner; parse hatası → `400`.
+  - Ortak `RuleSnapshot`/`ToSnapshots`/`ComputeDiff` yardımcıları
+    (private static) — hem DB'deki bir pack'i hem henüz persist
+    edilmemiş bir YAML önizlemesini normalize edip tek bir diff
+    algoritmasından geçirir.
+  - `ToChangeRequestResponsesAsync` (yeni, eski `ToChangeRequestResponse`'ın
+    yerine): tüm change-request'leri tek bir aktif-pack sorgusu + tek bir
+    toplu hedef-pack sorgusuyla (N+1'den kaçınarak) zenginleştirilmiş
+    response'a çevirir. 4 çağrı yeri (create/list/approve/reject)
+    güncellendi.
+- Web: `lib/api.ts`'e `PolicyRuleDiffEntry` tipi + `getPolicyPackDiff`/
+  `previewPolicyPackDiff`; `lib/queries/use-policy.ts`'e
+  `usePolicyPackDiff`/`usePreviewPolicyPackDiff`; yeni paylaşılan
+  `components/settings/policy-rule-diff-table.tsx` (Added=yeşil/
+  Removed=kırmızı/Changed=sarı/Unchanged=nötr satırlar).
+- `policy-tab.tsx`: `ChangeRequestRow` artık `RuleToggle` için okunabilir
+  bir "kural — enable/disable öneriliyor" özeti, `PackActivation` için
+  hedef pack adı/versiyonu + aç/kapa "Diff'i Göster" bağlantılı inline
+  diff tablosu gösteriyor. `PackManagementSection`'ın import formuna,
+  "İçe Aktar"tan önce bir "Önizle" butonu eklendi (aktif pack'e karşı
+  diff'i gösterir, hiçbir şey persist etmez).
+- Test: `PolicyChangeRequestTests.cs`'e 6 yeni senaryo (proposed alanlarının
+  doğru döndüğü, diff sınıflandırması — 1 Added/1 Removed/1 Changed/1
+  Unchanged, preview-diff'in persist etmediği, geçersiz YAML → 400,
+  Reviewer için preview-diff → 403); mevcut testler regresyonsuz geçti.
+
+Doğrulama:
+- `dotnet build` / `dotnet test`: 0 hata, **345 toplam** test (255 Api +
+  88 Worker + 2 WindowsAgent) — hepsi geçti (yeni 6 test dahil).
+- `podman compose build --no-cache web`: Next.js build + type-check
+  başarılı (`/settings` route 11.1 kB → 12 kB, yeni diff tablosu dahil).
+- `podman compose build api` + container restart (api, web): temiz
+  başlangıç, log'larda hata yok.
+- `curl` ile canlı api container'a karşı: token'sız `GET .../diff` ve
+  `POST .../preview-diff` → 401 (routing'in doğru mount edildiği
+  doğrulandı).
+- Not: Gerçek tarayıcıda görsel doğrulama (Diff'i Göster butonuna
+  tıklama, Önizle akışının UI'da gerçekten göründüğünü teyit etme) bu
+  oturumda yapılamadı — QODR-0081/0082/0083/0085 ile aynı sınırlama
+  (tarayıcı otomasyonu yok, kalıcı dev DB'nin admin oturum bilgisi
+  bilinmiyor). Backend davranışı `curl`+otomatik testlerle, frontend
+  derlemesi/type-check'i gerçek Next.js build'iyle doğrulandı.
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | `GET .../diff` Added/Removed/Changed/Unchanged doğru sınıflandırır | ✅ `GetPackDiff_ClassifiesAddedRemovedChangedAndUnchangedRules` |
+| 2 | `preview-diff` aynı şekli üretir, persist etmez; geçersiz YAML → 400 | ✅ `PreviewDiff_ReturnsSameDiffShape_WithoutPersistingAnything` + `PreviewDiff_WithInvalidYaml_ReturnsBadRequest` |
+| 3 | `PolicyChangeRequestResponse` yeni alanları doğru döner | ✅ `ProposeRuleToggle_...` + `ProposePackActivation_...` |
+| 4 | Web'de RuleToggle önerisi okunabilir özet gösterir | ✅ `ChangeRequestRow` (kod incelemesi + type-check; gerçek tarayıcı yok) |
+| 5 | Web'de PackActivation önerisi hedef pack adı + diff tablosu gösterir | ✅ `ChangeRequestRow` + `PolicyRuleDiffTable` (kod incelemesi + type-check; gerçek tarayıcı yok) |
+| 6 | Admin olmayan roller RBAC'a uygun davranış alır | ✅ `PreviewDiff_ReviewerRole_ReturnsForbidden` |
