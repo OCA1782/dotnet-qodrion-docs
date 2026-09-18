@@ -35,12 +35,27 @@ bir sign-up akışı da eklemek.
 
 | # | Task ID | Başlık | Bağımlılık | Durum |
 |---|---|---|---|---|
-| 1 | QODR-0094 | Claim-Bazlı Tenant Çözümlemesi (17 çağrı yeri) | Sprint 1 (Auth/JWT) | backlog |
-| 2 | QODR-0095 | Çoklu Tenant Sign-up Akışı | QODR-0094 | backlog |
+| 1 | QODR-0094 | Claim-Bazlı Tenant Çözümlemesi (17 çağrı yeri) | Sprint 1 (Auth/JWT) | completed |
+| 2 | QODR-0095 | Çoklu Tenant Sign-up Akışı | QODR-0094 | completed |
 
 QODR-0095, QODR-0094'e bağımlıdır (yeni sign-up akışının anlamlı olması
 için önce mevcut kodun ikinci bir tenant'ı doğru izole ettiğinden emin
 olunmalı) — sırayla yapılmalıdır, paralel değil.
+
+### Kapanış notu (implementasyon sırasında ortaya çıkan takip görevleri)
+
+QODR-0095 sırasında, ikinci bir tenant'ın gerçekten var olabilmesinin
+`GET /api/projects`'te sistemik bir tenant-izolasyon boşluğunu gerçek
+bir sızıntıya çevirdiği keşfedildi. Bu, planlanmamış iki takip görevine
+yol açtı:
+- **QODR-0096** — aynı boşluğun Scans/Findings/Reports/Remediation/
+  PatchRuns altındaki tüm `GET` endpoint'lerinde denetimi ve düzeltmesi.
+- **QODR-0097** — aynı boşluğun kalan mutasyon (`POST`/`PATCH`)
+  endpoint'lerinde denetimi ve düzeltmesi.
+
+Her ikisi de tamamlandı (`tasks/completed/`). Bu plan dosyasının
+kapsamı (0094+0095) artık bu iki takip göreviyle birlikte tam anlamıyla
+kapanmıştır.
 
 ### Kapsam dışı bırakılan (bu görevde ele alınmayan) ilgili kalemler
 
