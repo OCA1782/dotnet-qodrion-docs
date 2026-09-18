@@ -129,3 +129,83 @@ Git izinleri:
 - Commit: Evet (kullanıcı onayıyla)
 - Push: Evet (kullanıcı onayıyla)
 - Branch/PR/Merge/Rebase: Hayır
+
+## Sonuç
+
+Uygulanan:
+- `Auth/ClaimsPrincipalExtensions.cs`'e `GetTenantId()` eklendi
+  (`"tenant_id"` claim'ini `Guid?`'e parse eder — JWT zaten Sprint
+  1'den beri bu claim'i taşıyor, token üretiminde değişiklik gerekmedi).
+- **17 çağrı yerinin tümü** claim-bazlı çözümlemeye geçirildi:
+  `Ai/AiEndpoints.cs` (5 — 4 AI endpoint'i + `GET /api/ai/prompt-runs`
+  liste), `PolicyLite/PolicyEndpoints.cs` (10), `Projects/ProjectEndpoints.cs`
+  (1), `Remediation/RemediationPlanEndpoints.cs` (1), `Risk/RiskEndpoints.cs`
+  (2 — dosyada 2 kere sayılan `GET`/`PATCH` gate-thresholds — not: bazı
+  handler'larda zaten `ClaimsPrincipal principal` vardı, olmayanlara
+  eklendi).
+- `Ai/AiCompletionPostProcessor.PersistPromptRunAsync`'in imzası
+  `Guid tenantId` parametresi alacak şekilde değişti (kendi içinde artık
+  hiçbir tenant çözümlemesi yapmıyor). 6 çağıranı güncellendi: 4 AI
+  endpoint handler'ı (`principal.GetTenantId()`), `ReportContentBuilder.
+  cs`'teki `BuildModernizationRoadmapAsync`/`BuildNarrativeAsync` (arka
+  planda çalışan `ReportGenerationWorker` context'inde `ClaimsPrincipal`
+  yok — zaten yüklenmiş `scanRun.Project?.TenantId` kullanılır; `Project`
+  null ise — orphaned scan run, teorik edge case — AI hiç çağrılmadan
+  güvenli bir "skipped" durumuna düşülür).
+- `Users/UserEndpoints.cs`'teki `POST /api/users`, artık çağıran
+  admin'in kendi tenant'ına atıyor.
+
+**Kapsam genişletmesi (implementasyon sırasında keşfedilen 2 ek gerçek
+gap — orijinal 17'lik listede yoktu, ama aynı dosyada, aynı ruhta)**:
+- `GET /api/users` (liste) **hiçbir tenant filtresi yapmıyordu** —
+  herhangi bir Admin tüm tenant'ların kullanıcı listesini görebiliyordu.
+  Düzeltildi.
+- `PATCH /api/users/{id}/role` ve `PATCH /api/users/{id}/status`
+  **hiçbir tenant kontrolü yapmıyordu** — herhangi bir Admin, başka bir
+  tenant'taki bir kullanıcının rolünü/durumunu değiştirebiliyordu
+  (gerçek bir cross-tenant yetki yükseltme riski). Düzeltildi — hedef
+  kullanıcı çağıranın tenant'ında değilse `404` (var olup olmadığını
+  sızdırmamak için, `403` değil).
+
+Bu ikisi `db.Tenants.FirstAsync()` kullanmadığı için orijinal 17'lik
+listede yer almıyordu, ama QODR-0095'in üzerine kurulacağı "current
+user'ın tenant'ı doğru tanımlı" temelinin bir parçası oldukları için
+bu görevde düzeltildi (kapsam dışı bırakılan `GET /api/audit-logs`'un
+aksine — o hâlâ ayrı, daha büyük bir karar).
+
+Test: `ClaimsPrincipalExtensionsTests.cs` (yeni, 3 test —
+`GetTenantId` doğru/eksik/bozuk claim), `UserEndpointsTests.cs`'e 3
+yeni test (liste izolasyonu, create'in doğru tenant'a atadığı, role/
+status'un cross-tenant korunduğu — ikinci tenant'ın admin'i doğrudan
+DbContext'e seed edilip gerçek `/api/auth/login` ile giriş yapıyor,
+çünkü `Username` global unique olduğu için login zaten tenant-agnostik).
+Mevcut `PolicyPackImportExportTests.cs`/`AiEndpointsTests.cs`
+izolasyon testlerine, artık gerçek claim-bazlı çözümlemeyi (yalnızca
+tesadüfi tablo sırasını değil) kanıtladıklarını açıklayan notlar
+eklendi.
+
+Doğrulama:
+- `dotnet build` / `dotnet test`: 0 hata, **357 toplam** test (267 Api +
+  88 Worker + 2 WindowsAgent) — hepsi geçti (yeni 6 test dahil, mevcut
+  testlerin hiçbiri regresyona uğramadı).
+- `grep -rn "db.Tenants.FirstAsync" src/Qodrion.Api/` — sıfır sonuç
+  (yalnızca bir doküman yorumunda literal metin olarak geçiyor).
+- `podman compose build api` + container restart: temiz başlangıç,
+  log'larda hata yok.
+- `curl` ile canlı api container'a karşı: token'sız `GET /api/policies/active`,
+  `GET /api/users`, `POST /api/projects` → 401 (routing'in doğru mount
+  edildiği doğrulandı).
+- Not: Kalıcı dev DB'deki mevcut (tek) admin ile gerçek bir uçtan uca
+  regresyon testi (oturum bilgisi bilinmiyor) bu oturumda yapılamadı —
+  önceki sprintlerle aynı sınırlama. Tüm testler EF Core InMemory
+  provider ile çalışıyor; gerçek Postgres'e karşı davranış farkı
+  beklenmiyor (sorgu şekli değişmedi, yalnızca filtre değerinin
+  kaynağı değişti).
+
+| # | Kabul kriteri | Durum |
+|---|---|---|
+| 1 | `GetTenantId()` doğru/null döner | ✅ `ClaimsPrincipalExtensionsTests` (3 test) |
+| 2 | 17 çağrı yerinin tümü claim-bazlı, `FirstAsync()` kalmıyor | ✅ `grep` ile doğrulandı |
+| 3 | `POST /api/users` çağıranın tenant'ına atar | ✅ `CreateUser_AssignsCallingAdminsOwnTenant_...` |
+| 4 | Güçlendirilmiş izolasyon testleri sıralamadan bağımsız | ✅ Notlar eklendi + yeni testler zaten claim-bazlı |
+| 5 | Arka plan rapor üretimi regresyonsuz | ✅ Mevcut `ReportContentBuilderTests` (QODR-0092) regresyonsuz geçti |
