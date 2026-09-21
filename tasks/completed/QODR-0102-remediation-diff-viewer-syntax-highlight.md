@@ -60,14 +60,18 @@ aynı kaldı.
 Doğrulama:
 - Kod incelemesi: import yolları, `cn` yardımcı fonksiyonu, prop
   tipleri doğru.
-- **Web build/type-check YAPILAMADI**: QODR-0101'de belgelenen aynı
-  ortam kesintisi (`dl-cdn.alpinelinux.org` DNS/bağlantı hatası)
-  nedeniyle `podman compose build web` çalıştırılamadı.
+- **Web build/type-check (sonraki oturumda tamamlandı, 2026-09-21)**:
+  önceki oturumdaki başarısızlığın gerçek nedeni podman machine'in
+  (WSL VM) genel DNS bozulmasıydı (bkz. QODR-0101'in güncellenmiş
+  Sonuç bölümü) — `dl-cdn.alpinelinux.org`'a özgü değil. `podman
+  machine stop`+`start` sonrası `podman compose build web` başarılı
+  oldu, `/remediation-plans/[id]` route'u temiz derlendi.
 - Gerçek tarayıcı ile görsel doğrulama yapılamadı (önceki sprintlerle
-  aynı, tekrarlanan sınırlama).
+  aynı, tekrarlanan sınırlama — type-check'in aksine bu ortam
+  kesintisiyle ilgisiz).
 
 | # | Kabul kriteri | Durum |
 |---|---|---|
-| 1 | Eklenen/kaldırılan/hunk header satırları renklendirilir | ✅ kod incelemesiyle doğrulandı |
-| 2 | Dosya başlığı satırları ayırt edilir | ✅ kod incelemesiyle doğrulandı |
-| 3 | Geri alma ipucu ve davranış değişmez | ✅ kod incelemesiyle doğrulandı |
+| 1 | Eklenen/kaldırılan/hunk header satırları renklendirilir | ✅ kod incelemesi + type-check |
+| 2 | Dosya başlığı satırları ayırt edilir | ✅ kod incelemesi + type-check |
+| 3 | Geri alma ipucu ve davranış değişmez | ✅ kod incelemesi + type-check |

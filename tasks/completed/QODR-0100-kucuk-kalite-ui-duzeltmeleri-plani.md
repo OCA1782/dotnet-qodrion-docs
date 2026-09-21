@@ -25,14 +25,17 @@ Bağımsız 3 alt görev, sırayla yapılabilir (birbirine bağımlılık yok).
 
 3 alt görev de tamamlandı. Backend değişiklikleri (0101, 0103)
 `dotnet test` ile tam doğrulandı (377 toplam test, 0 regresyon).
-Web değişiklikleri (0101'in proje seçici UI'ı, 0102) kod incelemesiyle
-doğrulandı ama `podman compose build web` ile type-check
-YAPILAMADI — `dl-cdn.alpinelinux.org` (Alpine paket CDN'i) bu oturum
-sırasında host seviyesinde erişilemez durumdaydı (genel bir ağ
-kesintisi değil, bu tek domain'e özgü; docker.io/npm registry gibi
-diğer domain'ler erişilebilirdi). İki kez tekrar denendi, ikisinde de
-aynı hata. Bir sonraki oturumda `podman compose build web` çalıştırılıp
-gerçek bir type-check yapılması önerilir.
+
+Web değişiklikleri (0101'in proje seçici UI'ı, 0102) bu oturumda
+`podman compose build web` çalıştırılamadığı için ilk kapanışta yalnızca
+kod incelemesiyle doğrulanmıştı. **Güncelleme (2026-09-21)**: gerçek
+neden bulundu — Alpine CDN'e özgü bir kesinti değil, podman machine'in
+(WSL VM) DNS çözümlemesi host'un bir yeniden başlatması/ağ
+değişikliğinden sonra genel olarak bozulmuştu (`google.com` bile
+çözülemiyordu). `podman machine stop`+`start` ile DNS düzeldi;
+`podman compose build web` bu kez başarılı oldu (`Compiled
+successfully`, ilgili route'lar temiz derlendi). QODR-0101/0102'nin
+Sonuç bölümleri güncellendi.
 
 ### Git izinleri
 

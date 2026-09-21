@@ -76,17 +76,17 @@ Doğrulama:
 - `dotnet test`: yeni test (`GetAuditLogs_FilteredByProjectId_
   OnlyReturnsProjectAndItsFindingEntries`) dahil tüm testler geçti
   (toplam sayı QODR-0103 ile birlikte aşağıda raporlanıyor).
-- **Web build/type-check YAPILAMADI**: `podman compose build web`,
-  Alpine paket CDN'sine (`dl-cdn.alpinelinux.org`) DNS/bağlantı
-  hatasıyla iki kez başarısız oldu; host seviyesinde de bu tek domain
-  erişilemez durumdaydı (docker.io, npm registry gibi diğer domain'ler
-  erişilebilirdi — genel bir ağ kesintisi değil, bu CDN'e özgü bir
-  kesinti). Değişiklik bu yüzden yalnızca manuel kod incelemesiyle
-  doğrulandı: `ProjectResponse.id`/`.name` alanları ve mevcut
-  `.ok`/`.data` sarmalama deseni (`api.ts`) doğru kullanıldı.
+- **Web build/type-check (sonraki oturumda tamamlandı, 2026-09-21)**:
+  önceki oturumdaki `podman compose build web` başarısızlığının
+  gerçek nedeni bulundu — Alpine CDN'e özgü bir kesinti değil, podman
+  machine'in (WSL VM) DNS çözümlemesi genel olarak bozulmuştu (host
+  yeniden başlatma/ağ değişikliğinden sonra, `google.com` bile
+  çözülemiyordu). `podman machine stop` + `start` ile DNS düzeldi;
+  `podman compose build web` bu kez **başarılı** oldu (`Compiled
+  successfully`, `/audit-logs` route'u temiz derlendi).
 
 | # | Kabul kriteri | Durum |
 |---|---|---|
 | 1 | `?projectId=X` yalnızca o projeye ait kayıtları döner | ✅ test |
 | 2 | `projectId` olmadan davranış değişmez | ✅ mevcut testler regresyonsuz |
-| 3 | Web Console'da proje seçici çalışır | ⚠️ kod incelemesiyle doğrulandı, type-check ortam kesintisi nedeniyle yapılamadı |
+| 3 | Web Console'da proje seçici çalışır | ✅ `podman compose build web` başarılı (2026-09-21) |
