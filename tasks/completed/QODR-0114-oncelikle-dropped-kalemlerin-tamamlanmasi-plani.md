@@ -17,7 +17,7 @@ Repository:
 |---|---|---|---|---|
 | 1 | QODR-0115 | Scan Setup: Analyzer Seçimi + Timeout | QODR-0113 | tamamlandı |
 | 2 | QODR-0116 | Çok Onaylı (N-of-M) Governance | QODR-0113 | tamamlandı |
-| 3 | QODR-0117 | Diferansiyel/Incremental Scan Modu | QODR-0111 | backlog |
+| 3 | QODR-0117 | Diferansiyel/Incremental Scan Modu | QODR-0111 | tamamlandı |
 
 Bağımsız 3 alt görev; artan karmaşıklık sırasına göre yapılıyor
 (en küçük/en net kapsamlı önce, en riskli/en büyük son).
