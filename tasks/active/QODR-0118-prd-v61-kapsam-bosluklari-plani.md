@@ -52,7 +52,7 @@ teyit edildi.
 | # | Task ID | Başlık | Boyut | Durum |
 |---|---|---|---|---|
 | 1 | QODR-0119 | Retention: Raw Analyzer Output + Temp Scan Artifact Job'ları | Küçük | tamamlandı |
-| 2 | QODR-0120 | AST Context Slicer (Roslyn tabanlı AI context kesme) | Küçük-Orta | backlog |
+| 2 | QODR-0120 | AST Context Slicer (Roslyn tabanlı AI context kesme) | Küçük-Orta | kapsam dışı (gerekçeli) |
 | 3 | QODR-0121 | Eksik 9 Kural: Maintainability + CI/CD + Test Analyzer Genişletmesi | Orta | backlog |
 | 4 | QODR-0122 | Break-Glass Override (Blocked Gate Aşma) | Orta | backlog |
 
