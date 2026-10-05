@@ -34,4 +34,5 @@ Tür: Karar kaydı (Decision)
 ### Etki
 - `docs/README.md` proje tablosuna `qodrion` satırı eklendi.
 - İlk session kaydı: `docs/qodrion/sessions/2026/09/QODR-0001-2026-09-11.md`.
-- İlk görev kaydı: `docs/qodrion/tasks/active/QODR-0001-proje-repo-ve-dokumantasyon-altyapisi.md`.
+- İlk görev kaydı: `docs/qodrion/tasks/completed/QODR-0001-proje-repo-ve-dokumantasyon-altyapisi.md`
+  (görev tamamlanınca `active/`'dan `completed/`'e taşındı).

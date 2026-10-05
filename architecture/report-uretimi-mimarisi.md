@@ -54,7 +54,7 @@ kuyruğa yalnızca üretilecek `Report.Id` eklenir) + `ReportGenerationWorker`
 - **Markdown**: Ek paket yok — düz `StringBuilder` ile üretiliyor.
 - **DOCX**: `DocumentFormat.OpenXml` (Microsoft resmi, MIT, sürüm 3.5.1).
   Word yüklü olmadan `.docx` üretimi/okunması için endüstri standardı.
-- **PDF**: `QuestPDF` (sürüm 2026.8.0). Kod-öncelikli, strong-typed API;
+- **PDF**: `QuestPDF` (sürüm 2026.9.1, QODR-0131'de güncellendi). Kod-öncelikli, strong-typed API;
   Community lisansı (yıllık geliri belirli bir eşiğin altındaki
   kullanıcılar/şirketler için ücretsiz — bu proje kişisel/deneysel
   olduğundan uygundur). Kod içinde `QuestPDF.Settings.License =

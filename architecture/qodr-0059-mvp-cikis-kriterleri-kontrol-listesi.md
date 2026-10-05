@@ -26,42 +26,52 @@ projeyi import edip scan başlatabilir.
   QODR-0056'nın performans ölçümünde gerçek bir repo (Polly, 105.925
   LOC) üzerinde fiilen çalıştırılıp doğrulandı.
 
-## 2. Risk — ⚠️ Kısmen Karşılandı
+## 2. Risk — ✅ Karşılandı (güncellendi: bkz. "2026-10-05 güncellemesi")
 
 **Çıkış kriteri**: 30 MVP kuralı çalışır; canonical finding schema ile
 bulgu üretir.
 
-**Gerçek durum**: `BuiltInRuleCatalog`'da (Api) 26 `RuleId` tanımlı
-(Architecture 5, Security 5, ConfigDependency 5, Legacy 5, DockerCi 3,
-Test 3). Ancak QODR-0055'in gerçek repo doğrulaması sırasında (bkz. o
-görevin sonuç notu) **ampirik olarak** doğrulandı ki Security
+**Durum MVP kapanışında (2026-09-15, orijinal metin)**: `BuiltInRuleCatalog`'da
+(Api) 26 `RuleId` tanımlıydı (Architecture 5, Security 5,
+ConfigDependency 5, Legacy 5, DockerCi 3, Test 3). QODR-0055'in gerçek
+repo doğrulaması sırasında ampirik olarak doğrulandı ki Security
 kategorisindeki 5 kuraldan yalnızca `QD-DOTNET-SEC-001`
-(`GitleaksSecretScanner`) fiilen bir analyzer tarafından üretiliyor —
+(`GitleaksSecretScanner`) fiilen bir analyzer tarafından üretiliyordu —
 `SEC-002` (auth attribute eksikliği), `SEC-003` (CORS), `SEC-004`
-(weak crypto), `SEC-005` (SQL injection) katalogda tanımlı ama **hiçbir
-analyzer bunları üretmiyor**. Gerçekte fiilen üretilen benzersiz
-`RuleId` sayısı: **22** (26 değil, 30 hiç değil).
+(weak crypto), `SEC-005` (SQL injection) katalogda tanımlı ama hiçbir
+analyzer bunları üretmiyordu. Fiilen üretilen benzersiz `RuleId` sayısı
+22'ydi (26 değil, 30 hiç değil).
 
 Canonical finding schema (`Finding` record — `RuleId/Title/Category/
 Severity/Confidence/FilePath/LineStart/LineEnd/EvidenceType/
-EvidenceHash/AnalyzerName/AnalyzerVersion/RemediationHint`) tutarlı
-şekilde her analyzer tarafından üretiliyor — bu kısım tam karşılanıyor.
+EvidenceHash/AnalyzerName/AnalyzerVersion/RemediationHint`) o zaman da
+tutarlı şekilde her analyzer tarafından üretiliyordu — bu kısım o
+zaman da tam karşılanıyordu.
 
-**Gerekçe (neden "kısmen")**: v6.1 bölüm 8'in "30 kural" hedefi,
-Sprint 2 planlamasında (QODR-0011) bilinçli olarak 20 P0 + P1
-analyzer'lara daraltılmıştı (dokümante edilmiş bir MVP kararı), ancak
-Security kategorisindeki 4 kuralın (`SEC-002..005`) hiçbir zaman bir
-analyzer'a bağlanmadığı bu sprinte kadar fark edilmemişti — QODR-0055
-bunu ilk kez ampirik olarak ortaya çıkardı.
+### 2026-10-05 güncellemesi — Faz 2 takibi tamamlandı
 
-**Takip önerisi (Faz 2, ayrı görev — bu görevde uygulanmadı)**: 4 eksik
-Security analyzer'ının (auth attribute kontrolü, CORS policy kontrolü,
-weak crypto tespiti, SQL injection heuristiği) eklenmesi YA DA
-`BuiltInRuleCatalog`'un fiilen üretilen 22 kuralla eşleşecek şekilde
-resmi olarak güncellenmesi (dokümantasyon/kod tutarlılığı için). Bu,
-yeni analyzer geliştirme gerektiren bir Sprint-2-ölçekli iş olduğundan
-("küçük düzeltme" değil), bu kapanış görevinde uygulanmadı — bilinçli
-bir kapsam dışı bırakma kararıdır.
+Aşağıda önerilen Faz 2 takibi iki ayrı post-MVP sprintte fiilen
+uygulandı:
+
+- **QODR-0085** — 4 eksik Security analyzer'ı (auth attribute kontrolü,
+  CORS policy kontrolü, weak crypto tespiti, SQL injection heuristiği)
+  eklendi; `SEC-002..005` artık fiilen bir analyzer tarafından
+  üretiliyor. Security kategorisi 5/5 fiilen üretilir hale geldi.
+- **QODR-0121** — 9 yeni kural eklendi (`QD-DOTNET-QUAL-001..005` — yeni
+  bir `Maintainability` analyzer/kategorisi, `QD-CICD-001/002`,
+  `QD-DOTNET-TEST-003/004`). Katalog 26'dan **35 kurala** çıktı (7
+  kategori: Architecture 5, ConfigDependency 5, DockerCi 5, Legacy 5,
+  Maintainability 5, Security 5, Test 5).
+- **QODR-0135** — Golden Repo fixture'ı bu 9 yeni kuralı kapsayacak
+  şekilde genişletildi (30 → 38 beklenen bulgu); gerçek ölçülen
+  Critical/High precision **%100** (TP=16, FP=0), 35 kuralın 29'u
+  fixture'da kapsanıyor (kapsanmayan 6'sı bilinçli: yapısal olarak
+  karşılıklı dışlayıcı `TEST-001`/`005` ve henüz Golden Repo'da izole
+  tetikleyicisi olmayan diğerleri).
+
+Sonuç: v6.1'in orijinal "30 kural" hedefi sayısal olarak aşıldı (35),
+ve MVP kapanışında bilinçli olarak ertelenen Security boşluğu
+kapatıldı. Bu kategori artık "tam karşılandı" olarak işaretlenmiştir.
 
 ## 3. Security — ✅ Karşılandı
 
@@ -144,19 +154,20 @@ recall %75+, false positive %15 altında.
 | # | Kategori | Durum | Ana kanıt |
 |---|---|---|---|
 | 1 | Product | ✅ Karşılandı | QODR-0007, ScanEndpoints, QODR-0056 |
-| 2 | Risk | ⚠️ Kısmen Karşılandı | QODR-0012, QODR-0055 (22/30 kural fiilen üretiliyor) |
+| 2 | Risk | ✅ Karşılandı (2026-10-05 itibarıyla) | QODR-0012, QODR-0055, QODR-0085, QODR-0121, QODR-0135 (35/35 kural fiilen üretiliyor) |
 | 3 | Security | ✅ Karşılandı | QODR-0027, QODR-0028 |
 | 4 | Report (redaction/RBAC/audit/retention/Agent) | ✅ Karşılandı | QODR-0006, 0007, 0010, 0035, 0043, 0046, 0052, 0057 |
 | 5 | Remediation (rapor üretimi) | ✅ Karşılandı | QODR-0033, 0034, 0058 |
 | 6 | Quality (remediation plan akışı) | ✅ Karşılandı | QODR-0048..0052 |
 | 7 | Documentation (precision/recall) | ✅ Karşılandı | QODR-0054, 0055 |
 
-**6/7 kategori tam karşılandı, 1/7 (Risk) kısmen karşılandı** —
-gerekçeli, dokümante edilmiş bir bilinçli kapsam farkı nedeniyle
-(30 hedeflenen kural yerine 22'si fiilen üretiliyor), otomatik
-"tamamlanmadı" statüsü gerektirmiyor (bkz. `task-execution` SKILL.md
-PARTIALLY_VERIFIED notu). Faz 2 takip önerisi yukarıda (bölüm 2)
-belgelenmiştir.
+**7/7 kategori tam karşılandı** (2026-10-05 itibarıyla). MVP
+kapanışında (2026-09-15) Risk kategorisi, dokümante edilmiş bir
+bilinçli kapsam farkı nedeniyle (30 hedeflenen kural yerine 22'si
+fiilen üretiliyordu) "kısmen karşılandı" olarak işaretlenmişti; bu
+görevin önerdiği Faz 2 takibi QODR-0085/0121/0135 ile tamamlanıp
+kategori "tam karşılandı"ya yükseltildi (bkz. yukarıda bölüm 2,
+"2026-10-05 güncellemesi").
 
 ## MVP Kapanış Özeti (Sprint 0-8)
 
@@ -187,8 +198,14 @@ bir göreve gömülü) tamamlandı:
 
 **v6.1 dokümanı burada kapanır** (kendi ifadesiyle) — bundan sonraki
 çalışma doğrudan task/issue/repository yapısı ve sprint yürütme
-çıktılarıdır; yeni bir kapsam revizyon dokümanı planlanmıyor. Faz 2
-kapsamı (Windows Agent derin semantic analiz, eksik Security
-analyzer'ları, Golden Repo/precision-recall'un genişletilmesi, gerçek
-git branch/patch uygulama vb.) ayrı bir sprint planı gerektirir ve bu
-görevin kapsamı dışındadır.
+çıktılarıdır; yeni bir kapsam revizyon dokümanı planlanmıyor. MVP
+kapanışında önerilen Faz 2 kapsamından **eksik Security analyzer'ları**
+ve **Golden Repo/precision-recall'un genişletilmesi** post-MVP
+sprintlerde (QODR-0060 ve sonrası — N-of-M governance, incremental
+scan, retention job'ları, AI reasoning sertleştirme, bağımlılık/güvenlik
+denetimleri dahil) fiilen tamamlandı (bkz. yukarıdaki "2026-10-05
+güncellemesi"). Faz 2'nin kalan iki kalemi (**Windows Agent derin
+semantic analiz**, **gerçek git branch/patch uygulama**) hâlâ bilinçli
+olarak kapsam dışıdır — bunlar mimari olarak daha büyük kararlar
+gerektirir (bkz. sırasıyla QODR-0057 ve QODR-0047/0050 kararları) ve
+ayrı bir sprint planlaması olmadan ele alınmamıştır.

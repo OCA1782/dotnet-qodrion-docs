@@ -63,3 +63,7 @@ AI'a göndermeden önce bir kez daha tarayacak.
 - QODR-0044 (Prompt Template Registry + Response Validator)
 - QODR-0045 (AI endpoint'leri)
 - QODR-0046 (PromptRun retention job'u)
+- QODR-0120 — Karar 2 (AST Context Slicer kapsam dışı), PRD boşluk
+  denetiminde yeniden değerlendirildi ve değiştirilmeden TEYİT EDİLDİ
+  (2026-09-23); gerekçe aynı kalıyor, kullanıcı kapsam dışı bırakılmasını
+  tercih etti.

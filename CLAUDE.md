@@ -73,5 +73,7 @@ Docs: C:/PROJECTS/docs/qodrion
 - Qodrion; local-first, evidence-first, deterministic risk scoring ve
   human-approved remediation ilkeleriyle çalışan bir yazılım yönetişim
   platformudur (bkz. v6.1 doküman, bölüm 1).
-- Uygulama kodu (Sprint 0 solution/altyapı iskeleti) henüz oluşturulmadı;
-  ayrı bir görev olarak planlanacaktır.
+- MVP (Sprint 0-8, `QODR-0001`-`QODR-0059`) ve post-MVP sertleştirme
+  turları (`QODR-0060`-...) tamamlandı; güncel durum için
+  `docs/qodrion/architecture/qodr-0059-mvp-cikis-kriterleri-kontrol-listesi.md`
+  ve `tasks/completed/` dizinine bakınız.
