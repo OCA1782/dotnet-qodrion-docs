@@ -36,6 +36,9 @@ tekrar değerlendirilecek.
 
 ## Migration
 `20260911100326_InitialCreate` — `dotnet ef migrations add InitialCreate`
-ile üretildi (bu ortamda). **`dotnet ef database update` bu ortamda
-doğrulanamadı** (local PostgreSQL yok, Podman TLS sorunu — bkz. QODR-0002
-session kaydı); kullanıcının Podman/Docker ortamında doğrulaması gerekir.
+ile üretildi (bu ortamda). Oluşturulduğu sırada (Sprint 1) `dotnet ef
+database update` bu ortamda doğrulanamamıştı (local PostgreSQL yok,
+Podman TLS sorunu — bkz. QODR-0002 session kaydı); **QODR-0022'de bu
+TLS sorunu çözülüp gerçek Postgres'e karşı doğrulandı** (3 migration da
+başarıyla uygulandı), ve bu şema o tarihten beri onlarca sonraki
+migration'ın temelini oluşturuyor.

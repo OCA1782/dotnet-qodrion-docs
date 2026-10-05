@@ -58,10 +58,14 @@ dışına exception fırlatmaz. Bu, **bu ortamda RabbitMQ hiç çalışmadığı
 halde** tüm API testlerinin (host'un ayakta kalması gerektiği için)
 sorunsuz geçmesiyle dolaylı olarak doğrulanmıştır.
 
-## Doğrulanamayan kısım
+## Uçtan uca doğrulama (güncelleme: QODR-0022)
 
-Gerçek RabbitMQ üzerinden uçtan uca mesaj akışı (`project.created` →
-Worker taraması → `completed` → DB güncellemesi) bu ortamda Docker/Podman
-TLS sorunu nedeniyle çalıştırılıp doğrulanamadı (bkz. QODR-0002 session
-kaydı). `ProjectFingerprintScanner`'ın kendisi (asıl iş mantığı) 5 unit
-testle tam olarak doğrulanmıştır.
+Bu not yazıldığında (Sprint 1) gerçek RabbitMQ üzerinden uçtan uca mesaj
+akışı, Docker/Podman TLS sorunu nedeniyle doğrulanamamıştı (bkz.
+QODR-0002 session kaydı). **QODR-0022'de bu TLS sorunu kalıcı olarak
+çözüldü** ve tam zincir (`POST /api/projects` → `project.fingerprint` →
+Worker taraması → `project.fingerprint.completed` → DB güncellemesi)
+gerçek bir Podman stack üzerinde uçtan uca doğrulandı (`GET /api/
+projects/{id}`'nin birkaç saniye içinde dolu `techStackJson` döndürdüğü
+gözlemlendi). `ProjectFingerprintScanner`'ın kendisi (asıl iş mantığı)
+ayrıca 5 unit testle de doğrulanmıştır.
