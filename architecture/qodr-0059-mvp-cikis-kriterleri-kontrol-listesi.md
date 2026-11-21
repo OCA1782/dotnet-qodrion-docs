@@ -209,3 +209,20 @@ semantic analiz**, **gerçek git branch/patch uygulama**) hâlâ bilinçli
 olarak kapsam dışıdır — bunlar mimari olarak daha büyük kararlar
 gerektirir (bkz. sırasıyla QODR-0057 ve QODR-0047/0050 kararları) ve
 ayrı bir sprint planlaması olmadan ele alınmamıştır.
+
+### 2026-11-21 güncellemesi — v6.1 doküman ↔ kod uyum denetimi (QODR-0155)
+
+Bu dosyanın "7/7 kategori tam karşılandı" özeti, v6.1'in madde madde
+beklentileriyle (uygulama derinliği, güvenlik sınırları) satır satır
+karşılaştırıldığında fazla iyimser bulundu — kategorilerin tamamı
+*bir şekilde* mevcut ama birçoğu v6.1'in tarif ettiğinden daha sığ
+(ör. analyzer'lar semantic model yerine syntax+isim heuristiği
+kullanıyor, retention süreleri yapılandırılamıyor, AI hallucination
+guard'ı yalnızca anahtar kelime eşleşmesi). Ayrıca denetim sırasında
+5 gerçek güvenlik açığı bulunup düzeltildi (AI endpoint'lerinde tenant
+izolasyonu eksikliği, path traversal, Git credential'ların host'a
+bağlı olmaması, vb.). Bu satırların **yeniden işaretlenmesi yerine**,
+tam karşılaştırma ve düzeltmeler ayrı bir dokümanda tutuluyor:
+bkz. `qodr-0155-v6-1-uyum-denetimi.md`. Bu dosyanın yukarısındaki
+özgün metin, MVP kapanışının (2026-09-15) ve 2026-10-05
+güncellemesinin tarihi kaydı olarak değiştirilmeden bırakılmıştır.
