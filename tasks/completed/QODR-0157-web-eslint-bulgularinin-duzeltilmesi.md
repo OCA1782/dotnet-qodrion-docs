@@ -100,3 +100,80 @@ Sonuçta raporla:
 - doğrulama statüsü (lint + build + manuel smoke testler)
 - açık riskler
 - önerilen commit mesajları
+
+---
+
+## Tamamlanma notu (2026-11-22)
+
+### Uygulanan değişiklikler
+
+**`react-hooks/rules-of-hooks` (#1, #5)** — `audit-logs/page.tsx` ve
+`prompt-runs/page.tsx`'te `useMemo`, erken `return`'ün (rol kontrolü)
+ÜSTÜNE taşındı; `rawLogs`/`rawPromptRuns`'ın hesaplanması da callback'in
+içine alınarak aynı anda ilişkili `exhaustive-deps` uyarıları (#1, #3)
+da kapatıldı.
+
+**`react-hooks/set-state-in-effect` (#2, #9)**:
+- `layout.tsx`: auth guard `useSyncExternalStore`'a taşındı —
+  `getToken()`'ın SSR'da `false`, client'ta gerçek değeri döndüğü bir
+  "store" olarak modellendi (server/ilk render snapshot'ı `false`,
+  hydration mismatch yaratmaz). Effect artık yalnızca `router.replace`
+  çağırıyor, state yazmıyor.
+- `gate-threshold-section.tsx`: query sonucunu forma kopyalayan effect
+  tamamen kaldırıldı; bunun yerine "kullanıcı override'ı" (`null` ise
+  henüz düzenlenmemiş) ile fetch edilen değer arasında türetilmiş bir
+  görüntü değeri kullanılıyor. Yan etki: artık bir arkaplan refetch'i
+  kullanıcının kaydetmediği değişikliği ezemiyor (önceden var olan
+  küçük bir bug da kapandı).
+
+**`react/no-unescaped-entities` (#3, #4, #6, #7, #8)** — 5 yerde `'` →
+`&apos;`.
+
+**`@typescript-eslint/no-unused-vars` (#2, #5, #6)** — kullanılmayan
+`STATUS_OPTIONS`, `TableHead`, `PolicyPackSummaryResponse` kaldırıldı.
+
+**Ek**: `.gitignore`'a Next.js 16'nın `next dev`'de otomatik ürettiği
+`web/AGENTS.md`/`web/CLAUDE.md`/`web/next-env.d.ts` eklendi (bu
+değişiklikleri doğrularken fark edildi).
+
+### Kabul kriterleri — gerçek durum
+
+1. ✅ **Karşılandı** — `npm run lint`: 0 problems.
+2. ✅ **Karşılandı** — `npm run build`: exit 0 (TypeScript type-check
+   dahil, Turbopack).
+3. ⚠️ **Kısmen karşılandı** — tam canlı/fonksiyonel doğrulama için bir
+   çalışan backend (Postgres/RabbitMQ/Api, podman stack) ve hem
+   Admin/Approver hem Reviewer/Viewer rolleriyle oturum gerekir (bu
+   session'da podman stack ayağa kaldırılmadı). Gerçekleşen doğrulama:
+   - `next build`'in statik sayfa üretimi (`audit-logs`, `prompt-runs`,
+     `settings` ○ Static olarak derlendi) bu üç bileşeni gerçekten
+     render ederek hiç hata fırlatmadığını kanıtladı — ama bu TEK bir
+     render geçişi (tek bir state kombinasyonuyla), rol koşuluna bağlı
+     İKİ dalı (erken return alınan/alınmayan) ayrı ayrı EGZERSİZ ETMEZ.
+   - `layout.tsx`'in auth guard'ı için CANLI smoke test yapıldı (`next
+     dev` + token'sız kök istek): SSR çıktısı beklendiği gibi skeleton
+     döndü, davranış öncekiyle birebir aynı.
+   - `audit-logs`/`prompt-runs`'daki hook-sırası düzeltmesinin HER İKİ
+     dalda da (Admin/Approver görünümü VE "yetkisiz" erken-return
+     görünümü) gerçekten çalıştığı, `gate-threshold-section.tsx`'in
+     gerçek veriyle doğru doldurup kullanıcı düzenlemesini koruduğu —
+     **canlı olarak doğrulanmadı**. Bu, bir sonraki session'da podman
+     stack ayağa kaldırılıp hem Admin hem Reviewer/Viewer ile manuel
+     test edilerek kapatılmalı.
+
+### Değiştirilen dosyalar (12)
+`web/.gitignore` (proje kökü), `audit-logs/page.tsx`, `layout.tsx`,
+`page.tsx`, `projects/[id]/scan/new/page.tsx`, `projects/new/page.tsx`,
+`prompt-runs/page.tsx`, `scans/[scanId]/findings/page.tsx`,
+`scans/[scanId]/risk-dashboard/page.tsx`,
+`components/settings/gate-threshold-section.tsx`,
+`components/settings/policy-tab.tsx`, `components/settings/users-tab.tsx`.
+
+### Commit
+- `dotnet-qodrion@b8634b4` (push edilmedi)
+
+### Açık risk / takip
+- Madde 3'teki canlı doğrulama (podman stack + iki farklı rol) henüz
+  yapılmadı — kullanıcı isterse ayrı bir kısa takip turu olarak
+  yapılabilir.
+- QODR-0156'nın kendi açık riski (CI'de henüz doğrulanmadı) hâlâ geçerli.
