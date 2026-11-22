@@ -141,39 +141,68 @@ değişiklikleri doğrularken fark edildi).
 1. ✅ **Karşılandı** — `npm run lint`: 0 problems.
 2. ✅ **Karşılandı** — `npm run build`: exit 0 (TypeScript type-check
    dahil, Turbopack).
-3. ⚠️ **Kısmen karşılandı** — tam canlı/fonksiyonel doğrulama için bir
-   çalışan backend (Postgres/RabbitMQ/Api, podman stack) ve hem
-   Admin/Approver hem Reviewer/Viewer rolleriyle oturum gerekir (bu
-   session'da podman stack ayağa kaldırılmadı). Gerçekleşen doğrulama:
-   - `next build`'in statik sayfa üretimi (`audit-logs`, `prompt-runs`,
-     `settings` ○ Static olarak derlendi) bu üç bileşeni gerçekten
-     render ederek hiç hata fırlatmadığını kanıtladı — ama bu TEK bir
-     render geçişi (tek bir state kombinasyonuyla), rol koşuluna bağlı
-     İKİ dalı (erken return alınan/alınmayan) ayrı ayrı EGZERSİZ ETMEZ.
-   - `layout.tsx`'in auth guard'ı için CANLI smoke test yapıldı (`next
-     dev` + token'sız kök istek): SSR çıktısı beklendiği gibi skeleton
-     döndü, davranış öncekiyle birebir aynı.
-   - `audit-logs`/`prompt-runs`'daki hook-sırası düzeltmesinin HER İKİ
-     dalda da (Admin/Approver görünümü VE "yetkisiz" erken-return
-     görünümü) gerçekten çalıştığı, `gate-threshold-section.tsx`'in
-     gerçek veriyle doğru doldurup kullanıcı düzenlemesini koruduğu —
-     **canlı olarak doğrulanmadı**. Bu, bir sonraki session'da podman
-     stack ayağa kaldırılıp hem Admin hem Reviewer/Viewer ile manuel
-     test edilerek kapatılmalı.
+3. ✅ **Karşılandı (2026-11-22, ikinci tur — canlı doğrulama)** — podman
+   stack (Postgres/RabbitMQ/Api/Worker) ayağa kaldırıldı (Api/Worker
+   imajları güncel kodla yeniden derlendi; eksik EF migration
+   `dotnet ef database update` ile elle uygulandı — bu projede otomatik
+   migration-on-startup yok). `POST /api/tenants` ile izole bir test
+   tenant'ı + 3 kullanıcı (`qa_admin`/Admin, `qa_reviewer`/Reviewer,
+   `qa_viewer`/Viewer) oluşturulup gerçek tarayıcıda (Claude in Chrome)
+   test edildi:
+   - `qa_admin`: token'li kök sayfa, `/audit-logs` (liste + sütun
+     sıralama — `useMemo` çalışıyor), `/prompt-runs`, Settings → Gate
+     Eşikleri (değer değiştir → Kaydet → "Eşikler güncellendi" →
+     sayfa yenile → yeni değer kalıcı, override deseni doğru
+     çalışıyor) — hepsi hatasız, console'da hook-order/hydration
+     hatası yok.
+   - `qa_viewer`: `/audit-logs` ve `/prompt-runs`'ta "yetkisiz" erken-
+     return dalı — hatasız, console'da hook sırası hatası yok (bu,
+     `rules-of-hooks` düzeltmesinin asıl test ettiği senaryo).
+   - Token yokken kök sayfa → `/login` (hem SSR hem client-side).
+   - Logout → token temizleniyor, `/login`'e dönüyor.
+   - **Bu canlı test, gerçek bir ikinci hatayı yakaladı** (bkz. aşağıda).
 
-### Değiştirilen dosyalar (12)
-`web/.gitignore` (proje kökü), `audit-logs/page.tsx`, `layout.tsx`,
-`page.tsx`, `projects/[id]/scan/new/page.tsx`, `projects/new/page.tsx`,
+### Canlı doğrulamada bulunan ve düzeltilen hata (yarış durumu)
+
+İlk `layout.tsx` düzeltmesi (`useSyncExternalStore`), bir yarış durumu
+içeriyordu: auth-guard effect'i `hasToken`'a (hook'un döndürdüğü değere)
+bakıyordu, ama `useSyncExternalStore`'un hydration-sonrası "gerçek
+değere düzeltme" re-render'ı ile bu effect'in ilk mount'taki çalışması
+AYNI commit'te olabiliyordu — effect, token GERÇEKTEN VARKEN bile hâlâ
+SSR-safe `false` değerini görüp kullanıcıyı `/login`'e geri
+yönlendiriyordu. Canlı testte (gerçek login sonrası `/audit-logs`'a
+gidince beklenmedik `/login` yönlendirmesi) yakalandı.
+
+**Düzeltme**: effect artık `hasToken`'a değil, doğrudan `getToken()`'a
+bakıyor (senkron, güncel, yarış durumu oluşturmuyor) — orijinal koddaki
+gibi, ama bir React state setter'ı çağırmadan (`router.replace` bir
+`setState` değil, bu yüzden `react-hooks/set-state-in-effect` hâlâ
+temiz). Düzeltme sonrası tüm senaryolar (yukarıdaki liste) tekrar
+doğrulandı.
+
+### Değiştirilen dosyalar (12 + 1 takip düzeltmesi)
+`web/.gitignore` (proje kökü), `audit-logs/page.tsx`, `layout.tsx`
+(2 commit — ilk fix + yarış durumu düzeltmesi), `page.tsx`,
+`projects/[id]/scan/new/page.tsx`, `projects/new/page.tsx`,
 `prompt-runs/page.tsx`, `scans/[scanId]/findings/page.tsx`,
 `scans/[scanId]/risk-dashboard/page.tsx`,
 `components/settings/gate-threshold-section.tsx`,
 `components/settings/policy-tab.tsx`, `components/settings/users-tab.tsx`.
 
-### Commit
-- `dotnet-qodrion@b8634b4` (push edilmedi)
+### Commit'ler
+- `dotnet-qodrion@b8634b4` — 15 ESLint bulgusunun düzeltmesi.
+- `dotnet-qodrion@235444f` — canlı doğrulamanın yakaladığı yarış durumu
+  düzeltmesi.
+- (push edilmedi)
 
 ### Açık risk / takip
-- Madde 3'teki canlı doğrulama (podman stack + iki farklı rol) henüz
-  yapılmadı — kullanıcı isterse ayrı bir kısa takip turu olarak
-  yapılabilir.
-- QODR-0156'nın kendi açık riski (CI'de henüz doğrulanmadı) hâlâ geçerli.
+- QODR-0156'nın kendi açık riski (CI'de — Linux/ubuntu-latest — henüz
+  doğrulanmadı, bu session'da da Linux ortamı yoktu) hâlâ geçerli; ilk
+  push sonrası kontrol edilmeli.
+- Test verisi: "QA Test Tenant" (`qa_admin`/`qa_reviewer`/`qa_viewer`)
+  DB'de kalıcı olarak duruyor — isteğe bağlı temizlik.
+- Bu session sırasında podman machine'in WSL bağlantısı bir kez koptu
+  (SSH handshake hatası); `wsl --shutdown` + `podman machine start` ile
+  düzeltildi — DEVIR-NOTU'nun daha önce de işaret ettiği, podman
+  machine'in tekrarlayan bir güvenilirlik sorunu olduğu gözlemi
+  (bkz. DEVIR-NOTU §3.5/§4.5) bu session'da bir kez daha doğrulandı.
