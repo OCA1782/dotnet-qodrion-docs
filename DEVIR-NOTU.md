@@ -1,15 +1,17 @@
 # Qodrion — Devir Notu
 
 **Bu dosya, yeni bir Claude Code session'ının bu projeye kaldığı yerden
-devam edebilmesi için hazırlanmış tek seferlik bir aktarım/takip
-notudur.** Yeni bir session açıldığında önce bu dosya, sonra (gerekirse)
-ilgili `tasks/completed/QODR-XXXX-*.md` dosyaları okunmalı.
+devam edebilmesi için hazırlanmış, periyodik olarak güncellenen bir
+aktarım/takip notudur.** Yeni bir session açıldığında önce bu dosya,
+sonra (gerekirse) ilgili `tasks/completed/QODR-XXXX-*.md` dosyaları
+okunmalı.
 
-Kapsadığı dönem: 2026-10-11 — 2026-10-12 tarihli, çok uzun ve kesintisiz
-tek bir çalışma session'ı (QODR-0148 — QODR-0154 ve öncesindeki
-numaralandırılmamış bir UI/UX turu). Bu notun yazıldığı tarih: 2026-11-15
-(session'ın kendisi 10-12'de bitti, bu devir notu geriye dönük olarak
-şimdi derlendi).
+**Bu güncelleme tarihi: 2026-11-29.** Bu dosyanın önceki sürümü
+(2026-10-11/12 session'ını kapsayan, 2026-11-15'te yazılmış hali) artık
+**tarihi bir kayıt** — o dönemin tam anlatımı için git geçmişinde
+`b9c77fd` commit'ine (docs repo) bakılabilir; bu sürüm onun yerini
+tamamen alır ve **2026-11-21/22 tarihli QODR-0155/0156/0157
+session'ını** ekler.
 
 ## 0. Hızlı bağlam (proje kimliği)
 
@@ -18,250 +20,216 @@ numaralandırılmamış bir UI/UX turu). Bu notun yazıldığı tarih: 2026-11-1
 - Kalıcı proje kuralları: `docs/qodrion/CLAUDE.md`
 - Ortak protokol: `docs/_shared/skills/task-execution/SKILL.md`
 - Görev öneki: `QODR-XXXX`
-- Stack: .NET 10 (`Qodrion.Api` + `Qodrion.Worker`), Next.js 16 + TypeScript (`web/`), PostgreSQL, RabbitMQ, Podman Compose.
-- **Her iki repo da şu an temiz ve senkron**: `dotnet-qodrion@ceedd17`, `docs/qodrion@f335d1c` (origin/main ile birebir aynı, ahead/behind yok).
+- Stack: .NET 10 (`Qodrion.Api` + `Qodrion.Worker` + `Qodrion.WindowsAgent`), Next.js 16 + TypeScript (`web/`), PostgreSQL, RabbitMQ, Podman Compose.
 
-## 1. Bu session'da neler yapıldı (kronolojik)
+### ⚠️ KRİTİK — push durumu (bu, bu güncellemenin asıl nedeni)
 
-### 1.1 Dry-run remediation akışı doğrulaması
-Session başında zaten devam etmekte olan bir iş — uçtan uca çalıştığı
-doğrulandı (ayrı bir task dosyası açılmadı, bu session'ın başlangıç
-noktasıydı).
+**Her iki repo da local'de commit edilmiş ama GİTHUB'A PUSH EDİLMEMİŞ
+durumda:**
 
-### 1.2 Kapsamlı UI/UX turu (ayrı bir QODR numarası almadı, sonradan QODR-0149/0150'nin bir kısmı oldu)
-Kullanıcıdan gelen büyük bir talep listesi (6 madde) + 3 ek soru/istek:
-- Risk Dashboard ve Scan Sonucu'ndaki risk skoru alanının çok daha
-  anlaşılır/kapsamlı olması → **çözüldü**: `RiskFactorGrid` yeniden
-  yazıldı (büyük skor + kısa özet + "Değer × Ağırlık = Katkı" dökümü),
-  Scan Sonucu ekranındaki kart özet, Risk Dashboard'daki kart tam
-  detaylı hale getirilerek **duplikasyon giderildi**.
-- Heatmap'in hangi dosya/içerikle ilgili olduğunu gösterebilmesi → **çözüldü**:
-  heatmap hücreleri artık tıklanabilir, eşleşen bulguları (dosya:satır,
-  severity, rule) bir drill-down panelinde gösteriyor.
-- Top Critical Findings detayının zenginleştirilmesi + info ikonu → **çözüldü**:
-  `FindingDetailDialog` tamamen yeniden yazıldı (gruplu Konum/Confidence/
-  Evidence alanları, öne çıkan Remediation Hint kartı).
-  - Bu çalışma devam ederken kullanıcı iki ek soru sordu: (a) risk
-    skorunun iki ekranda da olup olmaması gerektiği → yukarıdaki
-    dedup ile cevaplandı; (b) "75" skorunun yanındaki açıklamanın
-    okunaksız olması → `RiskFactorGrid` yeniden tasarımıyla çözüldü.
-- Audit Log ve AI Geçmişi listelerine paging/sorting/filtering →
-  **çözüldü**: `ServerPageControls` paylaşılan bileşeni, Audit Log'a
-  sayfa boyutu kontrolü, AI Geçmişi'ne (prompt-runs) Template ID
-  filtresi eklendi.
-- "Açıkla ve Remediation Öner, AI ile ilgiliyse buton başlıklarında da
-  gösterilsin" → **çözüldü**: butonlar "Açıkla (AI)"/"Remediation
-  Öner (AI)" + `Sparkles` ikonuyla etiketlendi.
-- Tüm ekranlara geri dönüş linki → **çözüldü**: yeni `BackLink`
-  bileşeni 8 ekrana eklendi.
+| Repo | Local HEAD | origin/main'e göre |
+|---|---|---|
+| `dotnet-qodrion` | `235444f` | **ahead 5** — push edilmedi |
+| `docs/qodrion` | `37da41c` | **ahead 5** — push edilmedi |
 
-Bu maddelerin tamamı `dotnet-qodrion@3a07aa6` commit'inde, dokümantasyonu
-`tasks/completed/QODR-0149-0150-ai-prompt-redesign-rule-knowledge-base.md`
-içinde (bkz. aşağıda 1.4).
+Yani **GitHub'daki kod ve dokümanlar hâlâ QODR-0154 (`ceedd17`/`f335d1c`)
+seviyesinde** — QODR-0155/0156/0157'nin tamamı (güvenlik düzeltmeleri,
+lockfile/lint düzeltmeleri, canlı doğrulama) yalnızca bu makinedeki
+local working copy'de var. Her iki repo için de commit/push izni proje
+varsayılanı gereği (bkz. `CLAUDE.md`) **her zaman ayrıca ve açıkça
+onaylanır** — bu session'da da öyle oldu: tüm commit'ler kullanıcının
+açık onayıyla yapıldı, ama **push hiç istenmedi/onaylanmadı**. Yeni bir
+session, kullanıcı açıkça push isterse `git push` çalıştırmalı; aksi
+halde bu local-ahead durumu bilinçli bir bekleme durumu olarak kabul
+edilmeli, hata değil.
 
-### 1.3 Heatmap "Kural Bilgisi" paneli ve AI özelliklerinin farklılaştırılması
-Kullanıcı önce "kural bilgisi alanına bakıldığında çok kapsamlı bilgi
-ve çözüm önerisi + görsel akış diyagramı olmalı" dedi, sonra "bu
-varken Açıkla/Remediation Öner neden var, farklarını anlayabileceğimiz
-şekilde göster" dedi. **Çözüldü** (QODR-0149/0150, bkz. 1.4):
-- Rule Knowledge Base (`web/lib/rule-knowledge-base.ts`), 36 kuralın
-  TAMAMI için `riskFlow`/`solutionSteps`/`references`/`howDetected`
-  gibi alanlarla genişletildi.
-- Yeni `RuleKnowledgePanel` bileşeni: renk kodlu 4 kutulu
-  `RiskFlowDiagram` (rootCause→vulnerability→consequence→action) +
-  numaralı çözüm adımları.
-- AI prompt'ları (`ExplainFinding`/`SuggestRemediation`) v3'e
-  yükseltildi: statik panelin genel içeriğini TEKRARLAMAMASI,
-  bunun yerine bulgunun güncel lifecycle/risk-skoru durumuna
-  odaklanması için yeniden yazıldı. Böylece statik panel (genel,
-  her zaman aynı) ile AI butonları (dinamik, bulguya özel) arasındaki
-  fark hem içerikte hem UI'da gerçek hale geldi.
+## 1. Bu dönemde (2026-11-21 — 2026-11-22) neler yapıldı
 
-### 1.4 PromptRun NeedsReview çözümlenebilir hale getirildi — QODR-0148
-AI Geçmişi'nde bir kayıt `NeedsReview`'e düşünce kapatacak hiçbir yol
-yoktu (tek yönlü, dead-end bir bayrak). **Çözüldü**: `PromptRunStatus`'a
-`Reviewed` terminal durumu + `POST
-/api/ai/prompt-runs/{id}/resolve-review` (Admin/Approver-only) +
-frontend'de inline "İncelemeyi Tamamla" formu.
-→ `dotnet-qodrion@c3d4c1c` içinde (bkz. 1.5, aynı commit'te).
-→ Doküman: `tasks/completed/QODR-0148-promptrun-needsreview-cozumleme.md`
+Kullanıcının talebi: `DEVIR-NOTU.md`, analiz dokümanları (v6.1 —
+yetkin referans) ve proje kodunun detaylı incelenmesi; analiz
+dokümanındaki talep/hedef/beklentilerle gelinen noktanın uyuşup
+uyuşmadığının doğrulanması. Denetim sırasında bulunan güvenlik
+açıklarının (kullanıcı onayıyla) düzeltilmesi.
 
-### 1.5 Uzak Git repo taraması (GitHub/Bitbucket/Azure DevOps, PAT ile) — QODR-0151
-**En büyük mimari genişleme.** Kullanıcı önce gerçek local klasörleri
-taramaya çalışırken "Path not found" hatası aldı → kök neden
-araştırıldı (docker-compose.yml'de host-filesystem mount'u hiç yoktu)
-→ `QODRION_SCAN_ROOT` ile düzeltildi (read-only bind mount). Sonra
-kullanıcı kapsamı genişletip "git-bitbucket-tfs proje url bilgisi de
-verebilmeliyim, private repolar da dahil (PAT/token ile)" dedi.
+### 1.1 QODR-0155 — v6.1 uyum denetimi + 5 güvenlik düzeltmesi
 
-3 paralel Explore agent + 1 Plan agent ile araştırılıp kullanıcı
-onayından geçen plan: `C:\Users\o.altun\.claude\plans\fizzy-snacking-wave.md`
-(tam uygulandı, artık yalnızca tarihi referans).
+v6.1 PDF'i (yetkin referans) baştan sona okunup, 4 paralel salt-okunur
+denetim ajanıyla (API/RBAC/veri modeli, Worker/analyzer/risk,
+AI/remediation/rapor/policy, Web UI) kod tabanıyla satır satır
+karşılaştırıldı. Her bulgu bizzat kod okunarak teyit edildi.
 
-**Mimari karar**: Worker'ın DB erişimi yok (QODR-0008/0012) → private
-repo kimlik bilgisini (PAT) decrypt eden taraf **Api** olmak zorunda;
-Worker'a doğrudan kimlik doğrulanmış clone URL'si mesaj kuyruğu
-üzerinden geçiriliyor. **Belgelenmiş, kabul edilmiş trade-off**:
-decrypt edilmiş PAT, mesaj kuyrukta beklerken RabbitMQ'nun veri
-dizininde kısa süreliğine düz metin olarak duruyor — alternatifi yok.
+**Sonuç**: Devir notu (eski sürüm) güvenilir bulundu, ama `QODR-0059`
+MVP kontrol listesindeki "7/7 kategori tam karşılandı" iddiası fazla
+iyimser (çoğu kategori v6.1'in tarif ettiğinden daha sığ — ör.
+analyzer'lar semantic model yerine syntax+isim heuristiği kullanıyor,
+retention süreleri yapılandırılamıyor, AI hallucination guard'ı yalnızca
+anahtar kelime eşleşmesi).
 
-Eklenenler: `TenantGitCredential` (tenant başına çoklu, şifreli
-token), `GitCredentialResolver`/`GitCloneUrlBuilder` (Api), `git` CLI
-tabanlı `GitCloneExecutor` (Worker, shallow clone + redaksiyon +
-temp-klasör temizliği), Settings→Git Kimlik Bilgileri sekmesi,
-Yeni Proje/Yeni Scan formlarında Local/Git Tabs.
+**Bulunup düzeltilen 5 güvenlik açığı**:
+1. AI endpoint'lerinde (`explain-finding`/`suggest-remediation`/
+   `generate-report-narrative`/`generate-modernization-roadmap`/
+   prompt-runs get-mark-review-resolve-review) eksik tenant izolasyonu.
+2. `/api/tenants`'ın hız sınırsız + audit'siz olması → saatte 3 ile
+   sınırlandı, `TenantCreated` audit olayı eklendi.
+3. `HostPathResolver`'daki path traversal (`..` ve ayraçsız prefix
+   eşleşmesi — ör. "C:/PROJECTS" kökünün "C:/PROJECTSFOO"yu da
+   kapsaması) → segment bazlı kanonikleştirmeyle düzeltildi.
+4. `TenantGitCredential`'ın hiçbir host'a bağlı olmaması (bir GitHub
+   token'ı keyfi bir host'a sızdırılabiliyordu) → zorunlu `Host` alanı
+   eklendi (EF migration dahil), Web UI formu güncellendi.
+5. Policy Lite devre-dışı-kural filtresinin tenant'a bakmaması → tenant-
+   scope'landı.
 
-→ `dotnet-qodrion@c3d4c1c` içinde.
-→ Doküman: `tasks/completed/QODR-0151-uzak-git-repo-taramasi.md`
+Tüm düzeltmeler test edildi (513/513 backend test geçti).
 
-**Bilinçli kapsam dışı bırakılanlar (v1)**: SSH key auth, self-hosted
-Git sunucuları (GitHub Enterprise/Bitbucket Server/Azure DevOps
-Server), webhook/otomatik yeniden tarama, branch-listesi autocomplete,
-"Test Connection" butonu.
+→ Doküman: `tasks/completed/QODR-0155-v6-1-uyum-denetimi-ve-guvenlik-duzeltmeleri.md`
+→ Rapor: `architecture/qodr-0155-v6-1-uyum-denetimi.md` (tam karşılaştırma)
+→ `architecture/qodr-0059-mvp-cikis-kriterleri-kontrol-listesi.md`'ye
+  bu denetime işaret eden bir düzeltme notu eklendi (özgün metin
+  korunarak).
+→ `dotnet-qodrion@6704d7a`
 
-### 1.6 Kapsamlı test fixture'ları (kalıcı kod değişikliği DEĞİL)
-Kullanıcı "çok daha fazla, farklı türde bulgu görmek istiyorum" dedi
-→ 36 kuralın ~24'ünü tetikleyen fixture dosyaları (C#, .csproj,
-Dockerfile, CI YAML) container içine yazılıp tarandı (28 bulgu, Risk
-Score Block 92). **Bu fixture'lar kalıcı değil** — yalnızca container
-içinde `/tmp/comprehensive-test/` altında yaşadı, repoya hiç
-girmedi. Bu egzersiz sırasında **gerçek, henüz düzeltilmemiş bir
-analyzer kısıtı** keşfedildi (bkz. §3.1).
+### 1.2 QODR-0156 — Web: Windows build lockfile + `next lint` kırıklığı
 
-### 1.7 Projeler listesi — Arşivle/Düzenle/Yeniden Başlat — QODR-0152
-Kullanıcı "projeler > liste > yeniden başlat - sil - düzenle gibi
-fonksiyonlar da olmalı" dedi. Üç mimari kısıt (hiç hard-delete yok,
-gerçek path/URL DB'de saklanmıyor, kaynak oluşturulduktan sonra
-değişmez) `AskUserQuestion` ile açıklandı, kullanıcı önerilen üç
-seçeneği onayladı:
-- Sil → **Arşivle** (yeni `ProjectStatus` enum, Users'daki "Pasif Et"
-  deseninin birebir karşılığı).
-- Yeniden Başlat → **kısayol link** (`/projects/{id}/scan/new`'e).
-- Düzenle → yalnızca **Ad/Domain/Kritiklik/Ignore rules** (Path/GitUrl
-  kasıtlı olarak düzenlenemez).
+QODR-0155 doğrulaması sırasında Windows'ta `node`/`npm` kurulup `web/`
+build'i çalıştırılırken, kod değişikliklerinden tamamen bağımsız iki
+gerçek sorun bulundu:
 
-→ `dotnet-qodrion@c3d4c1c` içinde.
-→ Doküman: `tasks/completed/QODR-0152-proje-listesi-arsivle-duzenle-yeniden-baslat.md`
+1. `package-lock.json` Windows dışı (muhtemelen Alpine/musl Linux)
+   bir makinede üretilmişti; Windows'a özgü native binary paketleri
+   (`lightningcss-win32-x64-msvc`, `@tailwindcss/oxide-win32-x64-msvc`)
+   lockfile'da hiç yoktu → `npm ci` Windows'ta build'i tamamlayamıyordu.
+   **Düzeltme**: mevcut `*-linux-x64-musl` girdilerinin AYNI minimal
+   şeklini (yalnız `os`/`cpu` farklı) taklit eden 2 yeni "stub" girdi
+   eklendi (+34 satır, 0 sürüm değişikliği). `npm ci` artık Windows'ta
+   da çalışıyor.
+2. `next lint` (Next.js 16.3.6'da tamamen kaldırılmış) → ESLint CLI'a
+   geçildi (`eslint@^10.15.0` + `eslint-config-next@^16.4.6`,
+   `eslint.config.mjs` flat config).
 
-### 1.8 Login ekranına "Beni Hatırla" — QODR-0153
-Kullanıcı isteği. **Çözüldü**: işaretlenmezse token `sessionStorage`'a
-yazılıyor (varsayılan 60dk JWT, tarayıcı kapanınca oturum biter);
-işaretlenirse `localStorage`'a yazılıyor ve backend 30 günlük çok
-daha uzun ömürlü bir JWT üretiyor (`LoginRequest.RememberMe` →
-`JwtTokenService.CreateToken`).
+→ Doküman: `tasks/completed/QODR-0156-web-windows-build-lockfile-ve-next-lint-kirikligi.md`
+→ `dotnet-qodrion@d1a4c2a` (lockfile), `dotnet-qodrion@453a85e` (eslint)
 
-→ `dotnet-qodrion@78b6b96`.
-→ Doküman: `tasks/completed/QODR-0153-login-beni-hatirla.md`
+### 1.3 QODR-0157 — ESLint'in ortaya çıkardığı 15 bulgunun düzeltilmesi + canlı doğrulama
 
-### 1.9 Local path host↔container çevirisi — QODR-0154 (bug fix)
-Kullanıcı gerçek bir hata bildirdi: "CenterServiceDirectTest >
-yeniden başlat > C:\PROJECTS\center-service ile full scan
-başlatıyorum, 'Path not found or inaccessible' hatası alıyorum."
+ESLint ilk kez çalışınca kod tabanında önceden var olan 9 hata + 6
+uyarı bulundu (QODR-0155/0156'dan bağımsız). Tamamı düzeltildi:
 
-**Kök neden**: `QODRION_SCAN_ROOT` mount'u (§1.5'teki ilk versiyonu)
-host klasörünü container'larda yalnızca `/host-projects/...` olarak
-görünür kılıyordu; kullanıcı forma gerçek Windows yolunu yazıyordu
-(form placeholder'ı da bunu teşvik ediyordu — `C:\Projeler\OrnekProje`).
+- **2 gerçek correctness bug'ı** (`react-hooks/rules-of-hooks`):
+  `audit-logs`/`prompt-runs` sayfalarında `useMemo`, rol kontrolü
+  nedeniyle koşullu bir erken `return`'den SONRA çağrılıyordu.
+- **2 effect-içi-senkron-setState** sorunu: `layout.tsx`'teki auth
+  guard `useSyncExternalStore`'a, `gate-threshold-section.tsx`'teki
+  form-doldurma "override deseni"ne geçirildi.
+- 5 kaçırılmamış tırnak/kesme işareti + 3 kullanılmayan değişken/import.
 
-**Çözüm**: Yeni `HostPathResolver` (saf statik fonksiyon), ham host
-yolunu `QODRION_SCAN_ROOT`'un (artık `Scan__HostRoot` env değişkeniyle
-container'a geçiriliyor) değerine göre otomatik `/host-projects/...`'e
-çeviriyor; kök dışı bir yol için açık bir hata döndürüyor.
+**Sonra podman stack ayağa kaldırılıp (Postgres/RabbitMQ/Api/Worker,
+Api+Worker imajları güncel kodla yeniden derlendi) gerçek rol-bazlı
+canlı doğrulama yapıldı** (izole bir "QA Test Tenant" + `qa_admin`/
+`qa_reviewer`/`qa_viewer` kullanıcılarıyla, Claude in Chrome ile gerçek
+tarayıcı testleri). **Bu canlı test gerçek bir İKİNCİ hata buldu**:
+`layout.tsx`'in ilk `useSyncExternalStore` düzeltmesi, token gerçekten
+varken bile bazen `/login`'e yönlendiriyordu (hydration-sonrası
+düzeltme re-render'ı ile effect'in ilk çalışması arasındaki bir yarış
+durumu). Bu da düzeltilip tekrar doğrulandı.
 
-**Canlı doğrulandı**: Kullanıcının birebir bildirdiği senaryo
-tekrarlandı, scan artık gerçekten tamamlanıyor (Risk Skoru 80, Block).
+Session sırasında podman machine'in WSL bağlantısı bir kez daha koptu
+(SSH handshake hatası) — `wsl --shutdown` + `podman machine start` ile
+düzeltildi (bkz. §3.5, tekrarlayan bir sorun).
 
-→ `dotnet-qodrion@ceedd17`.
-→ Doküman: `tasks/completed/QODR-0154-local-path-host-container-cevirisi.md`
+→ Doküman: `tasks/completed/QODR-0157-web-eslint-bulgularinin-duzeltilmesi.md`
+→ Session kayıtları: `sessions/2026/11/QODR-0157-2026-11-22.md`
+→ `dotnet-qodrion@b8634b4` (15 bulgu), `dotnet-qodrion@235444f` (canlı
+  doğrulamanın yakaladığı yarış durumu)
 
-## 2. Dokümantasyon haritası (bu session'da üretilenler)
+## 2. Dokümantasyon haritası (bu dönemde üretilenler)
 
 | QODR | Konu | Task dosyası | Session log |
 |---|---|---|---|
-| 0148 | NeedsReview çözümleme | `tasks/completed/QODR-0148-promptrun-needsreview-cozumleme.md` | `sessions/2026/10/QODR-0148-2026-10-11.md` |
-| 0149-0150 | AI prompt redesign + Rule KB + UI/UX turu | `tasks/completed/QODR-0149-0150-ai-prompt-redesign-rule-knowledge-base.md` | `sessions/2026/10/QODR-0149-0150-2026-10-11.md` |
-| 0151 | Uzak Git repo taraması | `tasks/completed/QODR-0151-uzak-git-repo-taramasi.md` | `sessions/2026/10/QODR-0151-2026-10-11-2026-10-12.md` |
-| 0152 | Proje arşivle/düzenle/yeniden başlat | `tasks/completed/QODR-0152-proje-listesi-arsivle-duzenle-yeniden-baslat.md` | `sessions/2026/10/QODR-0152-2026-10-12.md` |
-| 0153 | Login Beni Hatırla | `tasks/completed/QODR-0153-login-beni-hatirla.md` | `sessions/2026/10/QODR-0153-2026-10-12.md` |
-| 0154 | Local path host-container çevirisi (bug fix) | `tasks/completed/QODR-0154-local-path-host-container-cevirisi.md` | `sessions/2026/10/QODR-0154-2026-10-12.md` |
+| 0155 | v6.1 uyum denetimi + güvenlik düzeltmeleri | `tasks/completed/QODR-0155-v6-1-uyum-denetimi-ve-guvenlik-duzeltmeleri.md` | `sessions/2026/11/QODR-0155-2026-11-21.md` |
+| 0156 | Web Windows build lockfile + next lint | `tasks/completed/QODR-0156-web-windows-build-lockfile-ve-next-lint-kirikligi.md` | `sessions/2026/11/QODR-0156-2026-11-21.md`, `QODR-0156-2026-11-22.md` |
+| 0157 | ESLint bulguları + canlı doğrulama | `tasks/completed/QODR-0157-web-eslint-bulgularinin-duzeltilmesi.md` | `sessions/2026/11/QODR-0157-2026-11-22.md` |
 
-Tüm bu dosyalar `docs/qodrion` reposuna commit + push edilmiş durumda
-(`f335d1c`). Her birinin sonunda "Doğrulama" bölümü, gerçek test
-sayıları ve canlı tarayıcı doğrulamasını içerir.
+Ek: `architecture/qodr-0155-v6-1-uyum-denetimi.md` (v6.1 ↔ kod tam
+karşılaştırma raporu).
 
-## 3. Açık riskler / bilinen sınırlamalar (bir sonraki session ilgilenebilir)
+**Bu dosyalar `docs/qodrion` reposuna commit edilmiş, ama PUSH
+EDİLMEMİŞ** (bkz. yukarıdaki "⚠️ KRİTİK" bölümü).
+
+## 3. Açık riskler / bilinen sınırlamalar
+
+### 3.0 [YENİ — kritik, operasyonel] Her iki repo da push edilmedi
+Bkz. §0. Yeni session, kullanıcıdan açık onay almadan push
+yapmamalı; ama bu durumu session başında kullanıcıya hatırlatmalı.
 
 ### 3.1 [RİSK — henüz düzeltilmedi] SecurityAnalyzer'ın SQL injection (SEC-005) tespiti data-flow izlemiyor
-§1.6'daki fixture testinde keşfedildi: `SecurityAnalyzer`'ın
+Eski devir notundan taşındı, hâlâ geçerli: `SecurityAnalyzer`'ın
 `IsDynamicSqlExpression` kontrolü (`src/Qodrion.Worker/Analyzers/SecurityAnalyzer.cs`)
-yalnızca interpolated-string/concatenation ifadesi **doğrudan**
+yalnızca interpolated-string/concatenation ifadesi doğrudan
 `new SqlCommand(...)` çağrısının argümanı olarak yazıldığında
-eşleşiyor — önce bir local değişkene atanıp sonra kullanılırsa (çok
-yaygın bir gerçek-dünya pattern'i) KAÇIRIYOR. Bu, düzeltilmesi gereken
-gerçek bir false-negative kaynağı. Düzeltme, basit bir
-data-flow/variable-tracking eklenmesini gerektirir (ör. Roslyn'in
-`DataFlowAnalysis` API'si veya en azından tek-seviye "bu değişken
-nereden geldi" izleme).
+eşleşiyor — önce bir local değişkene atanıp sonra kullanılırsa KAÇIRIYOR.
+QODR-0155 denetiminde de teyit edildi (bkz. uyum denetimi raporu §3).
 
 ### 3.2 [Mimari trade-off, kabul edilmiş] Decrypt edilmiş Git PAT, RabbitMQ'da kısa süreliğine düz metin
-§1.5'te belgelendiği gibi — alternatifi yok (Worker DB-free kalmalı),
-ama bir güvenlik denetiminde mutlaka sorulacak bir madde; RabbitMQ'nun
-kendi disk şifrelemesi/erişim kontrolü bu riski azaltan tek katman.
+Eski devir notundan taşındı, hâlâ geçerli — bkz. QODR-0151.
 
-### 3.3 [Kullanılabilirlik, bilinçli v1 kapsamı dışı] Git tarama: SSH yok, self-hosted yok, Test Connection yok
-§1.5'teki "Kapsam dışı" listesine bakın. Kullanıcı ileride GitHub
-Enterprise/Bitbucket Server gibi on-prem bir sunucu isterse bu,
-yeni bir QODR görevi olarak ele alınmalı (muhtemelen `Generic`
-provider'ın URL builder'ı zaten var, ama host allowlist'i genişletilmeli).
+### 3.3 [YENİ] DataProtection key persistence yok
+QODR-0155 denetiminde bulundu: `AddDataProtection()`'da
+`PersistKeysTo…` yok; container yeniden başlarsa şifreli Git PAT'leri
+ve AI API key'leri çözülemez hale gelebilir. Henüz düzeltilmedi.
 
-### 3.4 [Küçük, zararsız] Migration `AddProjectStatus` DB'de `DEFAULT ''` bıraktı
-§1.7'de (QODR-0152 task dosyasında) detaylandırıldı — canlı DB'de
-elle düzeltildi, yeni satırlar için sorun yok, yalnızca tarihi bir not.
+### 3.4 [YENİ] v6.1'in spec'inde olup kodda sığ kalan alanlar
+QODR-0155 denetiminin bulduğu, düzeltilmesi ayrı sprint'ler gerektiren
+kalemler (tam liste `architecture/qodr-0155-v6-1-uyum-denetimi.md`'de):
+analyzer'larda gerçek semantic model/gitleaks/OSV eksikliği, AI
+hallucination guard'ın yapısal olmaması, retention sürelerinin
+yapılandırılamaması, Differential Scan'in hâlâ olmaması, Legacy
+lifecycle registry'nin tarih duyarsız olması (**.NET 8/9 artık
+gerçekten EOL — 10 Kasım 2026 geçti**, ama analyzer hâlâ "12 ay içinde
+EOL" diyor).
 
-### 3.5 [Ortam] Podman machine şu an KAPALI
-Bu devir notu yazılırken `podman ps` "Cannot connect to Podman"
-hatası verdi — makine muhtemelen uzun aradan dolayı durmuş. Yeni
-session, canlı doğrulama yapmadan önce `podman machine start` (veya
-ilgili Podman Desktop/WSL başlatma adımı) çalıştırmalı, sonra
-`podman compose up -d` ile stack'i ayağa kaldırmalı.
+### 3.5 [Ortam, TEKRARLAYAN] Podman machine WSL bağlantısı kopuyor
+Eski devir notunda da vardı, **bu dönemde bir kez daha yaşandı** (SSH
+handshake hatası, `wsl --shutdown` + `podman machine start` ile
+düzeltildi). Kalıcı bir çözüm (otomatik health-check/restart)
+araştırılmalı — artık iki ayrı session'da tekrarlanan bir desen.
 
-### 3.6 [Bilgi] AI sağlayıcısı şu an "Stub"
-`appsettings.json`'daki `Ai:Provider: Stub` — yani "Açıkla (AI)"/
-"Remediation Öner (AI)" butonları gerçek bir LLM'e gitmiyor,
-deterministik bir echo-stub kullanıyor. Gerçek bir sağlayıcı
-(muhtemelen Settings→AI Sağlayıcı sekmesinden tenant bazlı
-yapılandırılan `TenantAiConfig`) bağlanmadan bu özelliklerin ürettiği
-metin demo/placeholder niteliğindedir.
+### 3.6 [Bilgi] AI sağlayıcısı şu an "Stub" olabilir
+Eski devir notundan taşındı — `appsettings.json`'daki `Ai:Provider`
+tenant bazlı da ayarlanabiliyor (`TenantAiConfig`, QODR-0155 denetiminde
+doğrulandı), ama varsayılan hâlâ Stub. Yeni oluşturulan "QA Test
+Tenant" de Stub kullanıyor (bkz. §3.8).
 
-## 4. Öneriler (bu devir notunun hazırlanması sırasında fark edilenler)
+### 3.7 [YENİ] CI'de (Linux) henüz doğrulanmadı
+QODR-0156'nın lockfile düzeltmesi yalnızca Windows'ta test edildi
+(mantıksal olarak Linux'u etkilememesi gerekiyor — yalnızca yeni,
+`os`-kısıtlı girdiler eklendi — ama bu session'da Linux ortamı yoktu).
+**İlk push'tan sonra** `.github/workflows/ci.yml`'nin `web-build`
+job'unun (ubuntu-latest) gerçekten yeşil kaldığı kontrol edilmeli.
 
-1. **SEC-005 analyzer kısıtı (§3.1) bir sonraki sprint'e görev olarak
-   alınmalı** — gerçek kod tabanlarında SQL injection'ın büyük kısmı
-   muhtemelen "önce değişkene ata, sonra kullan" pattern'inde olur;
-   şu anki haliyle analyzer bunların çoğunu kaçırıyor olabilir.
-2. **Her QODR görevi için devir notu yazma alışkanlığı** (bu dosya
-   gibi) periyodik olarak — ör. her 5-10 QODR'da bir — tekrarlanırsa,
-   gelecekteki session'ların bootstrap maliyeti düşer. Şu anki
-   düzen (her görev için ayrı task+session dosyası) iyi çalışıyor
-   ama 150+ task dosyası arasından "nerede kaldık" sorusuna hızlı
-   cevap yalnızca böyle bir özet dosyasıyla mümkün.
-3. **"Test Connection" butonu (Git Kimlik Bilgileri)** — v1'de
-   bilinçli olarak dışarıda bırakıldı ama kullanıcı deneyimi
-   açısından düşük efor/yüksek değer bir ekleme: kayıtlı bir
-   credential'ın gerçekten çalıştığını (token geçerli mi, repo'ya
-   erişim var mı) kaydetmeden önce test edebilmek, yanlış/süresi
-   dolmuş bir token'ı saklamayı önler.
-4. **`QODRION_SCAN_ROOT` değiştiğinde var olan projelerin durumu** —
-   şu an `Project.LocalPathHash` HAM path'ten hesaplanıyor (bilinçli
-   karar, §QODR-0154 task dosyasında gerekçeli), bu yüzden kök
-   değişse bile proje kimliği bozulmuyor. Ancak hiçbir yerde bu
-   davranış kullanıcıya açıklanmıyor — Settings'e veya .env
-   yorumuna kısa bir not eklenebilir.
-5. **Podman machine'in session'lar arası kapanması** (§3.5) tekrarlayan
-   bir sürtünme noktası gibi görünüyor (bu session'da da en az bir kez
-   "tüm container'lar durmuş" durumuyla karşılaşıldığı önceki özette
-   kayıtlı). Kalıcı bir çözüm için Podman'ın otomatik başlatma/health
-   check ayarları araştırılabilir.
+### 3.8 [YENİ, zararsız] "QA Test Tenant" DB'de kalıcı duruyor
+QODR-0157'nin canlı doğrulaması için oluşturulan izole test tenant'ı
+(`qa_admin`/`qa_reviewer`/`qa_viewer`, şifre `Str0ngP@ssw0rd!`) local
+Postgres'te hâlâ duruyor. Gerçek kullanıcı verisini etkilemiyor,
+isteğe bağlı temizlenebilir.
+
+### 3.9 [YENİ, düşük öncelik] `npm audit`: 3 bağımlılık açığı (2 high, 1 critical)
+QODR-0156/0157 sırasında fark edildi, henüz ele alınmadı — ayrı bir
+bağımlılık güncelleme görevi gerektirir (QODR-0129 ailesine benzer).
+
+## 4. Öneriler
+
+1. **Push kararı kullanıcıyla netleştirilmeli** (bkz. §0/§3.0) — bu en
+   acil madde, çünkü GitHub'daki kod şu an 7 commit (5+5, iki repo)
+   geride.
+2. **CI doğrulaması** (§3.7) ilk push'tan hemen sonra yapılmalı.
+3. **SEC-005 analyzer kısıtı** (§3.1) hâlâ bir sonraki sprint'e görev
+   olarak alınmalı önerisi geçerliliğini koruyor.
+4. **DataProtection key persistence** (§3.3) — container restart'larda
+   veri kaybı riski; bir sonraki güvenlik turunda ele alınmalı.
+5. **Podman machine'in tekrarlayan WSL sorunu** (§3.5) artık iki kez
+   gözlemlendi — kalıcı bir çözüm (health-check/otomatik restart script'i)
+   araştırılmalı.
 
 ## 5. Yeni session için önerilen başlangıç mesajı
 
@@ -271,8 +239,13 @@ Bu projenin kuralları: C:/PROJECTS/docs/qodrion/CLAUDE.md
 Önce C:/PROJECTS/docs/qodrion/DEVIR-NOTU.md dosyasını oku.
 Code: C:/PROJECTS/dotnet-qodrion
 Docs: C:/PROJECTS/docs/qodrion
-Başlangıçta: podman machine'in açık olduğunu doğrula, gerekirse başlat;
-sonra `podman compose up -d` ile stack'i ayağa kaldır.
+ÖNEMLİ: Her iki repo da local'de commit edilmiş ama push edilmemiş
+durumda (dotnet-qodrion@235444f, docs/qodrion@37da41c, her ikisi de
+origin/main'in 5 commit ilerisinde) — bunu bana hatırlat, push
+konusunda açıkça sormadan push yapma.
+Başlangıçta: podman machine'in açık olduğunu doğrula, gerekirse başlat
+(WSL bağlantı sorunu yaşanırsa `wsl --shutdown` + `podman machine
+start` dene); sonra `podman compose up -d` ile stack'i ayağa kaldır.
 Git izinleri: Değişiklik yap: Evet / Commit: Hayır / Push: Hayır
   (aksi açıkça belirtilmedikçe — bu repo için commit/push HER ZAMAN
   ayrıca ve açıkça onaylanır, bkz. CLAUDE.md).
