@@ -3,7 +3,7 @@
 **Yeni bir session'ın kaldığı yerden devam edebilmesi için periyodik güncellenen aktarım notu.** Önce bu dosya, sonra `architecture/qodr-0160-onleme-onerileri-ve-uygulama-plani.md` ve ilgili `tasks/` dosyaları okunmalı.
 Önceki sürüm (2026-11-29, QODR-0155/0156/0157 dönemi) tarihi kayıttır: docs repo git geçmişinde `d12c5ce`.
 
-**Son güncelleme: 2026-12-04 — durum: Faz 0–3 (QODR-0158..0163) tamamlandı ve push edildi; sıradaki Faz 4 (QODR-0164).**
+**Son güncelleme: 2026-12-04 — durum: Faz 0–4 (QODR-0158..0164) tamamlandı ve push edildi; sıradaki Faz 5 (QODR-0165).**
 
 ## 0. Kimlik ve konum
 - Code repo: `D:\OCA-TAXTEN\GIT-PROJECTS\DOTNET\dotnet-qodrion` (GitHub `OCA1782/dotnet-qodrion`, private)
@@ -30,8 +30,8 @@ Plan: `architecture/qodr-0160-onleme-onerileri-ve-uygulama-plani.md`. Faz bitinc
 | 1 Veri kaybı + güvenlik | QODR-0161 | **tamamlandı** |
 | 2 Yapılandırma + operasyon | QODR-0162 | **tamamlandı** |
 | 3 Sınır doğrulama + sözleşme | QODR-0163 | **tamamlandı** |
-| 4 Test kalitesi | QODR-0164 | sırada |
-| 5 Gözlemlenebilirlik + tedarik zinciri | QODR-0165 | planlandı |
+| 4 Test kalitesi | QODR-0164 | **tamamlandı** |
+| 5 Gözlemlenebilirlik + tedarik zinciri | QODR-0165 | sırada |
 | 6 Spec uyumu | QODR-0166 | planlandı |
 
 Kullanıcının talimatı: fazları sırayla uygula; her faz sonunda docs + DEVIR-NOTU güncelle, commit+push; hepsi bitince kapsamlı test koş.
@@ -56,6 +56,9 @@ Kullanıcının talimatı: fazları sırayla uygula; her faz sonunda docs + DEVI
 
 - Faz 3 eklenenler: DTO uzunluk sınırları + `AddValidation`, global exception handler (problem+json, stack sızmaz), OpenAPI anlık görüntüsü (`web/lib/generated/openapi.json`, `npm run gen:api`), derleme zamanı kontrat kilidi (`npm run typecheck`), zod çalışma zamanı doğrulaması (`web/lib/schemas.ts`), `error.tsx` sınırları, boş-catch yasağı testi. **API değişince:** `QODRION_UPDATE_OPENAPI=1 dotnet test --filter OpenApiDocument` + `cd web && npm run gen:api`.
 - **Flake kök neden ipucu:** 3 tekil test flake'i (Viewer_CannotArchiveProject, PromptRunRetention…, Admin_CanCreateAndListProject) HEP başka bir ağır işlemle (web testleri, derleme, e2e) eşzamanlı koşuda görüldü; tek başına koşulan tam backend takımı 622/622 geçti. Yani CPU çekişmesinde zamana duyarlı testler. Faz 4: bu testleri bulup zaman bağımlılığını gider (`TimeProvider`, bekleme/timeout payı). Backend tam koşusunu ayrı, başka yük yokken yapın.
+
+- Faz 4 eklenenler: `QODRION_QUEUE_PREFIX` kuyruk yalıtımı, `TimeProvider`, Stryker.NET (`mutation.yml`, ilk skor %61,5 → öldürücü testler eklendi, yeniden ölçüm sonucu aşağıda), diff-cover PR kapısı, E2E rol matrisi, CI'da TRX artifact. Flake'ler yük altında yeniden üretilemedi (kanıtlı kök neden yok).
+- **Mutasyon yerel koşusu:** Docker'da `dotnet tool install -g dotnet-stryker` + `cd tests/Qodrion.Api.Tests && dotnet stryker` (~40 dk).
 
 ## 5. Yeni session için başlangıç mesajı
 ```
