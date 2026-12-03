@@ -3,7 +3,7 @@
 **Yeni bir session'ın kaldığı yerden devam edebilmesi için periyodik güncellenen aktarım notu.** Önce bu dosya, sonra `architecture/qodr-0160-onleme-onerileri-ve-uygulama-plani.md` ve ilgili `tasks/` dosyaları okunmalı.
 Önceki sürüm (2026-11-29, QODR-0155/0156/0157 dönemi) tarihi kayıttır: docs repo git geçmişinde `d12c5ce`.
 
-**Son güncelleme: 2026-12-04 — durum: Faz 0, Faz 1 (QODR-0161), Faz 2 (QODR-0162) tamamlandı ve push edildi; sıradaki Faz 3 (QODR-0163).**
+**Son güncelleme: 2026-12-04 — durum: Faz 0–3 (QODR-0158..0163) tamamlandı ve push edildi; sıradaki Faz 4 (QODR-0164).**
 
 ## 0. Kimlik ve konum
 - Code repo: `D:\OCA-TAXTEN\GIT-PROJECTS\DOTNET\dotnet-qodrion` (GitHub `OCA1782/dotnet-qodrion`, private)
@@ -29,8 +29,8 @@ Plan: `architecture/qodr-0160-onleme-onerileri-ve-uygulama-plani.md`. Faz bitinc
 |---|---|---|
 | 1 Veri kaybı + güvenlik | QODR-0161 | **tamamlandı** |
 | 2 Yapılandırma + operasyon | QODR-0162 | **tamamlandı** |
-| 3 Sınır doğrulama + sözleşme | QODR-0163 | sırada |
-| 4 Test kalitesi | QODR-0164 | planlandı |
+| 3 Sınır doğrulama + sözleşme | QODR-0163 | **tamamlandı** |
+| 4 Test kalitesi | QODR-0164 | sırada |
 | 5 Gözlemlenebilirlik + tedarik zinciri | QODR-0165 | planlandı |
 | 6 Spec uyumu | QODR-0166 | planlandı |
 
@@ -53,6 +53,9 @@ Kullanıcının talimatı: fazları sırayla uygula; her faz sonunda docs + DEVI
 - Faz 2 eklenenler: StartupConfigValidator (Development dışında DataProtection:KeysPath zorunlu), `/health/live|ready`, compose api healthcheck, web `/config.js` runtime config (`QODRION_API_BASE_URL`), `MigrationRunner` (pg_advisory_lock), CI `compose-lint` işi.
 - **İki açıklanamayan tekil flake** (Viewer_CannotArchiveProject, PromptRunRetention…WithinRetention) — izole koşuda geçiyor; kök neden araştırması Faz 4'te.
 - CI `e2e` işi `ubuntu-24.04`'e sabitlendi (Playwright ubuntu 26.04 desteklemiyor); push sonrası yeşil olduğu doğrulanmalı.
+
+- Faz 3 eklenenler: DTO uzunluk sınırları + `AddValidation`, global exception handler (problem+json, stack sızmaz), OpenAPI anlık görüntüsü (`web/lib/generated/openapi.json`, `npm run gen:api`), derleme zamanı kontrat kilidi (`npm run typecheck`), zod çalışma zamanı doğrulaması (`web/lib/schemas.ts`), `error.tsx` sınırları, boş-catch yasağı testi. **API değişince:** `QODRION_UPDATE_OPENAPI=1 dotnet test --filter OpenApiDocument` + `cd web && npm run gen:api`.
+- **Flake kök neden ipucu:** 3 tekil test flake'i (Viewer_CannotArchiveProject, PromptRunRetention…, Admin_CanCreateAndListProject) HEP başka bir ağır işlemle (web testleri, derleme, e2e) eşzamanlı koşuda görüldü; tek başına koşulan tam backend takımı 622/622 geçti. Yani CPU çekişmesinde zamana duyarlı testler. Faz 4: bu testleri bulup zaman bağımlılığını gider (`TimeProvider`, bekleme/timeout payı). Backend tam koşusunu ayrı, başka yük yokken yapın.
 
 ## 5. Yeni session için başlangıç mesajı
 ```
