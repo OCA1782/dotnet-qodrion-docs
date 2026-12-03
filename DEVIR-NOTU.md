@@ -3,7 +3,7 @@
 **Yeni bir session'ın kaldığı yerden devam edebilmesi için periyodik güncellenen aktarım notu.** Önce bu dosya, sonra `architecture/qodr-0160-onleme-onerileri-ve-uygulama-plani.md` ve ilgili `tasks/` dosyaları okunmalı.
 Önceki sürüm (2026-11-29, QODR-0155/0156/0157 dönemi) tarihi kayıttır: docs repo git geçmişinde `d12c5ce`.
 
-**Son güncelleme: 2026-12-04 — durum: Faz 0 (QODR-0158/0159/0160 + plan dokümanı) commit/push edildi; Faz 1 başlıyor.**
+**Son güncelleme: 2026-12-04 — durum: Faz 0 ve Faz 1 (QODR-0161) tamamlandı ve push edildi; sıradaki Faz 2 (QODR-0162).**
 
 ## 0. Kimlik ve konum
 - Code repo: `D:\OCA-TAXTEN\GIT-PROJECTS\DOTNET\dotnet-qodrion` (GitHub `OCA1782/dotnet-qodrion`, private)
@@ -20,15 +20,15 @@
 | QODR-0159 | Kapsamlı test, ≥%90 kapsam, 6 gerçek hata düzeltmesi (çapraz-tenant dahil) | `tasks/completed/QODR-0159-…` |
 | QODR-0160 | Outbox, idempotent tüketiciler, AI sağlayıcı baseUrl, Program.cs DI çıkarımı, Playwright E2E, compose port/CORS düzeltmesi, plan dokümanı | `tasks/completed/QODR-0160-…`, `architecture/qodr-0160-…` |
 
-Ölçümler (QODR-0160 sonu): backend 590 test, satır %93,4 / dal %84,5; web 398 test, satır %92,7 / dal %81,2; canlı API E2E 70/70; Playwright 5/5.
+Ölçümler (QODR-0161 sonu): backend 598 test, satır %92,8 / dal %82,7 (QODR-0160 sonu: 590 / %93,4); web 398 test, satır %92,7 / dal %81,2; canlı API E2E 70/70; Playwright 5/5.
 
 ## 2. Fazlı plan durumu
 Plan: `architecture/qodr-0160-onleme-onerileri-ve-uygulama-plani.md`. Faz bitince bu tablo ve o dokümanın §5'i güncellenir, commit+push yapılır.
 
 | Faz | Görev | Durum |
 |---|---|---|
-| 1 Veri kaybı + güvenlik | QODR-0161 | sırada |
-| 2 Yapılandırma + operasyon | QODR-0162 | planlandı |
+| 1 Veri kaybı + güvenlik | QODR-0161 | **tamamlandı** |
+| 2 Yapılandırma + operasyon | QODR-0162 | sırada |
 | 3 Sınır doğrulama + sözleşme | QODR-0163 | planlandı |
 | 4 Test kalitesi | QODR-0164 | planlandı |
 | 5 Gözlemlenebilirlik + tedarik zinciri | QODR-0165 | planlandı |
@@ -43,8 +43,8 @@ Kullanıcının talimatı: fazları sırayla uygula; her faz sonunda docs + DEVI
 - **CI:** `.github/workflows/ci.yml` — dotnet-build (kapsam kapısı %90), web-build (kapsam eşiği), e2e (Playwright). Yeni işler push sonrası doğrulanmalıdır.
 
 ## 4. Bilinen açık konular
-- Outbox tek API kopyasında doğru; çoklu kopya için SKIP LOCKED → Faz 1.
-- Takılı iş bekçisi, DLQ → Faz 1. Worker→Agent build yayını best-effort (bilinçli).
+- Worker→Agent build yayını best-effort (bilinçli; Worker'ın DB'si yok).
+- Faz 1'de eklenenler: outbox kira talebi, StuckJobReconciler, DeadLetter (`*.dead`), `/api/ops/messaging`, EF tenant global filtresi, endpoint sözleşme testi. Dead-letter'daki mesajları yeniden işleme aracı henüz yok (elle inceleme).
 - v6.1 sapmaları (Differential scan, scanMode, child-process izolasyonu, AST slicer, redaction/hallucination guard, FindingEvidence/RepositorySnapshot, yapılandırılabilir retention, RollbackGuidanceShown, Build/Test→Block, AcceptedRisk azami süre) → Faz 6.
 - SecurityAnalyzer SEC-005 data-flow izlemiyor (eski QODR-0157 notu); decrypt edilmiş Git PAT kısa süre RabbitMQ'da düz metin (kabul edilmiş trade-off; outbox'ta DataProtection ile şifreli saklanır).
 - `npm audit` bağımlılık uyarıları (Faz 5).

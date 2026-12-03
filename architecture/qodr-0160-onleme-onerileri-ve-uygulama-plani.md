@@ -65,7 +65,7 @@ Bu tablo her faz tamamlandığında güncellenir; ayrıntı için `DEVIR-NOTU.md
 
 | Faz | Görev | Durum |
 |---|---|---|
-| 1 | QODR-0161 | planlandı |
+| 1 | QODR-0161 | tamamlandı (2026-12-04) |
 | 2 | QODR-0162 | planlandı |
 | 3 | QODR-0163 | planlandı |
 | 4 | QODR-0164 | planlandı |
