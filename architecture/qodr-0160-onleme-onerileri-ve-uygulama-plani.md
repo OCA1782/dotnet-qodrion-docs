@@ -69,5 +69,5 @@ Bu tablo her faz tamamlandığında güncellenir; ayrıntı için `DEVIR-NOTU.md
 | 2 | QODR-0162 | tamamlandı (2026-12-04) |
 | 3 | QODR-0163 | tamamlandı (2026-12-04) |
 | 4 | QODR-0164 | tamamlandı (2026-12-04) |
-| 5 | QODR-0165 | planlandı |
+| 5 | QODR-0165 | tamamlandı (2026-12-04) |
 | 6 | QODR-0166 | planlandı |
