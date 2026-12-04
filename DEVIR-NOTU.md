@@ -3,7 +3,7 @@
 **Yeni bir session'ın kaldığı yerden devam edebilmesi için periyodik güncellenen aktarım notu.** Önce bu dosya, sonra `architecture/qodr-0160-onleme-onerileri-ve-uygulama-plani.md` ve ilgili `tasks/` dosyaları okunmalı.
 Önceki sürüm (2026-11-29, QODR-0155/0156/0157 dönemi) tarihi kayıttır: docs repo git geçmişinde `d12c5ce`.
 
-**Son güncelleme: 2026-12-04 (akşam: fixture seti + golden-scan + QODR-0172 çalışma ağacı) — durum: Faz 0–6 (QODR-0158..0166) ve final kapsamlı test tamamlandı (bkz. `architecture/qodr-0160-final-test-raporu.md`); kalan iş QODR-0167..0178 backlog.**
+**Son güncelleme: 2026-12-04 (akşam: fixture seti + golden-scan + QODR-0172 tamamlandı) — durum: Faz 0–6 (QODR-0158..0166) ve final kapsamlı test tamamlandı (bkz. `architecture/qodr-0160-final-test-raporu.md`); kalan iş QODR-0167..0178 backlog.**
 
 ## 0. Kimlik ve konum
 - Code repo: `D:\OCA-TAXTEN\GIT-PROJECTS\DOTNET\dotnet-qodrion` (GitHub `OCA1782/dotnet-qodrion`, private)
@@ -70,13 +70,13 @@ Kullanıcının talimatı: fazları sırayla uygula; her faz sonunda docs + DEVI
 - Komutlar: backend `docker run ... bash cov.sh` benzeri (bkz. §3); mutasyon `dotnet stryker` (~35 dk); web `npm run test:coverage`; E2E `e2e/README.md`.
 
 - **QODR-0167 tamamlandı** (Differential Scan Lite + scanMode; bkz. `tasks/completed/QODR-0167-…`). Açık notların analizi/kararları: `architecture/qodr-0167-acik-notlar-analizi-ve-kararlar.md` (flake kök nedeni bulundu, Dependabot toplu karar, Node 24, branch protection).
-- **Sıradaki backlog:** QODR-0172 → 0174 → 0171 → 0173 → 0170 (Anthropic 13 göçü dahil) → 0168/0169/0175/0176/0177/0178. Her görev: PR şablonu + matris + DEVIR güncellemesi + commit/push.
+- **Sıradaki backlog:** (QODR-0172 bitti) 0174 (çekirdek mevcut; denetle) → 0171 → 0173 → 0170 (Anthropic 13 göçü dahil) → 0168/0169/0175/0176/0177/0178. Her görev: PR şablonu + matris + DEVIR güncellemesi + commit/push.
 - Docker Desktop bellek baskısı altında takılabiliyor (WSL ~4 GB): ağır koşuları (web coverage + backend + E2E) **sıralı** çalıştırın.
 - **Kapsam kuralı (kullanıcı talimatı, kalıcı):** yalnız `dotnet-qodrion` ve `dotnet-qodrion-docs`. `OCA1782` altındaki diğer repo/projelere (ve makinedeki diğer projelerin konteynerlerine) **müdahale edilmez, taranmaz**; başka bir yerde bir sorun fark edilse bile eylem yapılmaz.
 - GitHub branch protection bu repoda **kullanılamıyor** (özel repo + Free plan, API 403); `main` koruması yok. Koruma yerine CI + PR şablonu + CODEOWNERS (Free planda CODEOWNERS zorunlu kılınamaz) kullanılıyor.
 
 - **Fixture seti + golden-scan (2026-12-04, bu oturum):** 29 kasıtlı kusurlu test projesi (`D:\OCA-TAXTEN\GIT-PROJECTS\DOTNET\TEST_PROJECTS\FOR_QODRION`, git dışı; sırlar uydurma ama GitHub secret-scanning'i tetikler) ve bunlara karşı **gerçek analizör çıktısı** referansı: `operations/for-qodrion-beklenen-sonuclar.md` (162 bulgu). Kalıcı araç: code repo `tools/golden-scan/` (`--check/--update`, sabit saat; host SDK 9 ise `-p:GOLDEN_TFM=net9.0`). Açıklama: `operations/test-fixture-seti-for-qodrion.md`. Koşuda bulunan kural hataları/boşlukları: `tasks/backlog/QODR-0179-golden-scan-ile-bulunan-kural-bosluklari.md` (en kritik: klasik csproj xmlns → EOL-001/WCF kaçıyor; CICD marker yorum yanlış negatifi; SEC-001/QUAL-005 yanlış pozitifleri).
-- **QODR-0172 çalışma ağacı (DOĞRULANMAMIŞ, commit'lendi):** code repo'da başka bir oturumdan kalan RollbackGuidance + Suppression yaşam döngüsü (ön bildirim/Reopened/retention temizliği) + web remediation rehberi değişiklikleri kullanıcı talimatıyla commit+push edildi. Yalnız `web/tests/pages/rollback-guidance.test.tsx` (2/2) koşuldu; backend (Docker, §3) ve web tam takımı koşulup görev `tasks/completed/`'a alınmadan "tamamlandı" sayılmaz. İlk iş: §3'teki komutlarla tam doğrulama + OpenAPI güncelleme (`QODRION_UPDATE_OPENAPI=1 ... --filter OpenApiDocument` + `npm run gen:api`; endpoint/DTO değiştiyse).
+- **QODR-0172 tamamlandı (2026-12-04, Docker doğrulaması):** RollbackGuidance + `RollbackGuidanceShown` audit, `SuppressionExpiring` ön bildirimi, Suppression 365 gün temizliği (bkz. `tasks/completed/QODR-0172-…`). Backend **728/728** (Api 548 + Worker 172 + Agent 8), web **418/418**, web satır %94,08; doğrulamada OpenAPI anlık görüntüsü eksik çıktı, güncellendi. E2E koşulmadı; push sonrası GitHub CI doğrulanmalı. **QODR-0174'ün çekirdeği (`GovernanceOptions.SuppressionMaxDays`=90, `ValidateExpiry`) bu çalışmayla geldi** — 0174 kabul ölçütleri ayrıca denetlenip kapatılmalı.
 
 ## 5. Yeni session için başlangıç mesajı
 ```

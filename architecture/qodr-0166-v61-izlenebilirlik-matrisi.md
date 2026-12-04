@@ -18,7 +18,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 | RabbitMQ retry / dead-letter | ✅ | `DeadLetter` (3 deneme → `*.dead`), QODR-0161 | — |
 | Mesaj kaybı olmaması | ✅ | Outbox + SKIP LOCKED + reconciler (QODR-0160/0161) | — |
 | Audit append-only | ✅ | ChangeTracker koruması + **DB trigger** (`AuditLogAppendOnlyTrigger`, QODR-0166; PG testi) | — |
-| Retention süreleri (30/7/180/180/90/90) | 🟡 | Değerler doğru ve **yapılandırılabilir** (`Retention:*`, QODR-0166) | Suppression 365 gün temizliği + `SuppressionExpiring` ön bildirimi → QODR-0172 |
+| Retention süreleri (30/7/180/180/90/90) | 🟡 | Değerler doğru ve **yapılandırılabilir** (`Retention:*`, QODR-0166) | Suppression 365 gün temizliği + `SuppressionExpiring` ön bildirimi → **QODR-0172 tamamlandı** (`Retention:SuppressionDaysAfterExpiry`, `Governance:SuppressionExpiringNoticeDays`) |
 | Raw analyzer output 30 gün, artifact 7 gün | ✅ | `ArtifactRetentionJob` (yapılandırılabilir) | — |
 | Analyzer child-process izolasyonu ("crash ana worker'ı düşürmez") | ❌ | — | QODR-0168 |
 | Gözlemlenebilirlik | ✅ | OpenTelemetry, korelasyon kimliği, `/health/*`, `/api/ops/messaging` (QODR-0161/0162/0165) | Worker/Agent OTel → QODR-0178 |
@@ -53,7 +53,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 | Gereksinim | Durum | Kanıt | Açık iş |
 |---|---|---|---|
 | `FindingEvidence`, `RepositorySnapshot` entity'leri | ❌ | Yok | QODR-0171 |
-| `RollbackGuidanceShown` audit event'i | ❌ | Hiç yazılmıyor | QODR-0172 |
+| `RollbackGuidanceShown` audit event'i | ✅ | Rehber gösterildiğinde `POST /api/patch-runs/{id}/rollback-guidance` yazar | QODR-0172 (tamamlandı) |
 | Remediation dry-run "temp sandbox + build", local branch | ❌ | Yerinde syntax parse, yalnız diff | QODR-0175 |
 | Rapor (MD/DOCX/PDF, secret sızmaz) | ✅ | E2E 70/70 | — |
 | Golden Repo precision/recall (gerçek) | 🟡 | Totolojik test | QODR-0176 |
