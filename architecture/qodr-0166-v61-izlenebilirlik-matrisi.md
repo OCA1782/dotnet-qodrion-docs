@@ -30,14 +30,14 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 | 36 kural fiilen üretiliyor | ✅ | QODR-0155 doğrulaması | — |
 | Gerçek gitleaks / Roslyn semantic model / OSV varsayılan | ❌ | 3 regex, syntax+isim heuristiği, OSV opt-in | QODR-0169 |
 | SEC-005 SQL injection data-flow | ❌ | yalnız doğrudan `new SqlCommand(...)` | QODR-0177 |
-| Differential Scan Lite, `scanMode`, `buildTestEnabled` | 🟡 | ✅ scanMode (Full/Incremental/Differential working copy↔HEAD), Git-yoksa-pasif, roadmap seçenekleri pasif (QODR-0167). `buildTestEnabled` alanı var ama true reddedilir | build/test motoru → QODR-0173 |
+| Differential Scan Lite, `scanMode`, `buildTestEnabled` | 🟡 | ✅ scanMode (Full/Incremental/Differential working copy↔HEAD), Git-yoksa-pasif, roadmap seçenekleri pasif (QODR-0167). ✅ `buildTestEnabled` (QODR-0173): kabul edilir; Worker `dotnet build/test` motoru (operatör opt-in'li, sandbox sınırlı) | sandbox sertleştirme (ayrı kapsayıcı/egress) → görev adayı |
 
 ## 4. Risk ve gate (v6.1 §8-10)
 | Gereksinim | Durum | Kanıt | Açık iş |
 |---|---|---|---|
 | Deterministik skor + ağırlıklar | ✅ | `RiskScoreCalculator`; mutasyon testi %79 (QODR-0164), kesin değer testleri | — |
-| Blast Radius / Test Coverage Risk gerçek sinyal | 🟡 | Proxy/sabit sinyal | QODR-0173 |
-| Build/Test → Block, 5 gate, kategori skoru | ❌ | Yok | QODR-0173 |
+| Blast Radius / Test Coverage Risk gerçek sinyal | ✅ | Blast Radius: `ProjectReference` bağımlılık grafı; Test Coverage Risk: ölçülen satır kapsamı (100−%); graf/kapsam yoksa kaynak `FileProxy/RuleProxy` olarak işaretli yaklaşıklık | QODR-0173 (tamamlandı) |
+| Build/Test → Block, 5 gate, kategori skoru | ✅ | `GateMatrix` (BuildTest/Security/Policy/ReleaseRisk/PostRemediation), genel karar = en kötü; build/test hatası→Block; `RiskScore.GatesJson/CategoryScoresJson` | QODR-0173 (tamamlandı) |
 | AcceptedRisk azami süre | ✅ | `Governance:SuppressionMaxDays` (90): gelecekte + azami süre, aşan 400; audit'te `ExpiresAt` | QODR-0174 (tamamlandı) |
 | `thresholds_json`/scope RiskScore'da | ✅ | `RiskScore.ScopeType/ScopeId/ThresholdsJson` (gate eşikleri, kaynak default\|tenant) | QODR-0171 (tamamlandı) |
 
@@ -59,7 +59,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 | Golden Repo precision/recall (gerçek) | 🟡 | Totolojik test | QODR-0176 |
 
 ## 7. Kayıt kararları (v6.1 kapsam dışı — kod eksiği değil)
-Notification Center, DevOps/Agent Operator rolü, sekmeli Project Detail, ek scan profilleri, risk trendi, AI local-only modu, Roslyn SyntaxRewriter yamaları, beş ayrı gate (QODR-0173'te kısmen), audit olay kataloğu genişletmesi, Golden Repo admin ekranı: **⚪** (bkz. qodr-0155 §6).
+Notification Center, DevOps/Agent Operator rolü, sekmeli Project Detail, ek scan profilleri, risk trendi, AI local-only modu, Roslyn SyntaxRewriter yamaları, beş ayrı gate (QODR-0173'te uygulandı), audit olay kataloğu genişletmesi, Golden Repo admin ekranı: **⚪** (bkz. qodr-0155 §6).
 
 ## 8. Bu turda (QODR-0158..0166) kapanan spec kalemleri
 Approver-only (0158), tenant filtresi + dead-letter + audit-benzeri görünürlük (0161), yapılandırma doğrulaması/health (0162), OpenAPI sözleşme kilidi (0163), mutasyon testi (0164), DataProtection şifreleme (0165), **audit DB append-only, retention yapılandırılabilirliği, tarih duyarlı lifecycle (0166)**.
