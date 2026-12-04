@@ -30,12 +30,8 @@ Hepsinin kırmızı olma nedeni: (a) `Security` işleri PR dallarının *eski* i
 ## 3. Node 20 **EOL** (yeni bulgu)
 Node 20 desteği Nisan 2026'da bitti; web imajı ve CI hâlâ Node 20 idi. **Node 24 LTS'e geçildi** (Dockerfile, CI, e2e). Geçişte "heap out of memory" görüldü; kök neden Node değil, `react-select 2.4.1` sonsuz odak döngüsüydü (yukarıda) — sürüm sabitlenince sorun bitti (bellek ayarıyla uğraşmaya gerek kalmadı).
 
-## 4. Branch protection → **karar: koruyucu (gevşek) ayar**
-Tek sahipli repo; zorunlu inceleme koymak kendi PR'ını onaylayamayacağı için işi kilitler, Dependabot akışını da bozar. Karar: `main` için **zorunlu durum denetimleri** (dotnet-build, web-build, e2e, compose-lint) + **force-push ve silme yasağı**; zorunlu inceleme yok; `enforce_admins=false` (sahip doğrudan push edebilir — mevcut çalışma biçimi bozulmaz). PR'lar (Dependabot dahil) yeşil olmadan birleştirilemez. (Uygulama: `gh api …/branches/main/protection`.)
+## 4. Branch protection → **uygulanamadı (plan kısıtı)**
+Tasarlanan ayar: `main` için zorunlu durum denetimleri (dotnet-qodrion: dotnet-build, web-build, e2e, compose-lint) + force-push/silme yasağı, zorunlu inceleme yok, `enforce_admins=false` (tek sahipli repo; zorunlu inceleme kendi PR'ını onaylayamayacağı için işi kilitlerdi). **GitHub API 403 döndü:** "Upgrade to GitHub Pro or make this repository public" — özel repoda branch protection Free planda yok. Sonuç: koruma yok; yerine CI (tüm işler her push'ta), PR şablonu ve CODEOWNERS (zorunlu kılınamaz) kullanılıyor. Planı yükseltmek ya da repoyu herkese açmak sahibinin kararıdır.
 
-## 5. Tokenlı git remote'ları
-- `CatalogIQ`: remote URL'sindeki düz metin token **kaldırıldı**; kimlik bilgisi yöneticisiyle (GCM) erişim doğrulandı (`git ls-remote`).
-- Tarama başka iki repoda daha gömülü token buldu: `CalorieTracker`, `EcomLicence` (uzaktaki URL'lerde). **Dokunulmadı** (bu iş kapsamı dışı; proje kapsam kuralları). Önerilen düzeltme: `git remote set-url origin https://github.com/OCA1782/<repo>.git`. **Ayrıca**: token bir kez düz metin diskte durduğu için ilgili GitHub token'ları **yenilenmeli (rotate)** — remote URL'yi temizlemek mevcut token'ı geçersiz kılmaz.
-
-## 6. v6.1 sapmaları → **QODR-0167'den devam**
+## 5. v6.1 sapmaları → **QODR-0167'den devam**
 Sıra, bağımlılık ve değer esas alınarak: 0167 (scanMode — scan sözleşmesini tamamlar, 0173'ün build/test alanını hazırlar) → 0172/0174 (yaşam döngüsü kuralları) → 0171 (veri modeli) → diğerleri. İlerleme: `DEVIR-NOTU.md` ve `qodr-0166-v61-izlenebilirlik-matrisi.md`.

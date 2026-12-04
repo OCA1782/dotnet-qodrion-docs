@@ -48,7 +48,6 @@ Kullanıcının talimatı: fazları sırayla uygula; her faz sonunda docs + DEVI
 - v6.1 sapmaları (Differential scan, scanMode, child-process izolasyonu, AST slicer, redaction/hallucination guard, FindingEvidence/RepositorySnapshot, yapılandırılabilir retention, RollbackGuidanceShown, Build/Test→Block, AcceptedRisk azami süre) → Faz 6.
 - SecurityAnalyzer SEC-005 data-flow izlemiyor (eski QODR-0157 notu); decrypt edilmiş Git PAT kısa süre RabbitMQ'da düz metin (kabul edilmiş trade-off; outbox'ta DataProtection ile şifreli saklanır).
 - `npm audit` bağımlılık uyarıları (Faz 5).
-- `CatalogIQ` repo remote URL'sinde düz metin token (başka repo; kullanıcıya hatırlatıldı, dokunulmadı).
 
 - Faz 2 eklenenler: StartupConfigValidator (Development dışında DataProtection:KeysPath zorunlu), `/health/live|ready`, compose api healthcheck, web `/config.js` runtime config (`QODRION_API_BASE_URL`), `MigrationRunner` (pg_advisory_lock), CI `compose-lint` işi.
 - **İki açıklanamayan tekil flake** (Viewer_CannotArchiveProject, PromptRunRetention…WithinRetention) — izole koşuda geçiyor; kök neden araştırması Faz 4'te.
@@ -64,16 +63,17 @@ Kullanıcının talimatı: fazları sırayla uygula; her faz sonunda docs + DEVI
 - **Push sonrası doğrulanacak (henüz GitHub'da koşmadı):** `security.yml` (CodeQL, Trivy, audit), `mutation.yml` (elle tetikle), `ci.yml` değişen-satır kapısı (yalnız PR).
 
 - Faz 6 eklenenler: `DotNetLifecycleRegistry` (tarih duyarlı; .NET 8/9 artık EOL-001), `RetentionOptions` (`Retention:*`), audit DB trigger (`AuditLogAppendOnlyTrigger`), `architecture/qodr-0166-v61-izlenebilirlik-matrisi.md`, backlog QODR-0167..0178 (kalan v6.1 sapmaları), `.github/pull_request_template.md`, `.github/CODEOWNERS`.
-- **Karar bekleyen:** GitHub branch protection (main'e doğrudan push'u engeller) — sahibinin onayı olmadan açılmadı.
+- GitHub branch protection: denendi, **Free plan + özel repo nedeniyle 403** (bkz. aşağıdaki not); karar bekleyen bir şey yok.
 - **Kalan iş = backlog QODR-0167..0178** (büyük v6.1 sapmaları). Her biri başlarken matristeki satırı ve PR şablonunu kullan.
 
 - **Final test sonrası eklenenler:** Golden Repo testi sabit referans tarihe bağlandı (tarih duyarlı lifecycle ile takvim kırılması); `security.yml` düzeltmeleri (Trivy resmi imaj, CodeQL `actions: read` + artifact); web imajından npm kaldırıldı (Trivy CRITICAL), Next `node` ile başlar. **Push sonrası GitHub'da `Security` iş akışının yeşil olduğu doğrulanmalı.**
 - Komutlar: backend `docker run ... bash cov.sh` benzeri (bkz. §3); mutasyon `dotnet stryker` (~35 dk); web `npm run test:coverage`; E2E `e2e/README.md`.
 
-- **QODR-0167 tamamlandı** (Differential Scan Lite + scanMode; bkz. `tasks/completed/QODR-0167-…`). Açık notların analizi/kararları: `architecture/qodr-0167-acik-notlar-analizi-ve-kararlar.md` (flake kök nedeni bulundu, Dependabot toplu karar, Node 24, branch protection, CatalogIQ remote).
+- **QODR-0167 tamamlandı** (Differential Scan Lite + scanMode; bkz. `tasks/completed/QODR-0167-…`). Açık notların analizi/kararları: `architecture/qodr-0167-acik-notlar-analizi-ve-kararlar.md` (flake kök nedeni bulundu, Dependabot toplu karar, Node 24, branch protection).
 - **Sıradaki backlog:** QODR-0172 → 0174 → 0171 → 0173 → 0170 (Anthropic 13 göçü dahil) → 0168/0169/0175/0176/0177/0178. Her görev: PR şablonu + matris + DEVIR güncellemesi + commit/push.
 - Docker Desktop bellek baskısı altında takılabiliyor (WSL ~4 GB): ağır koşuları (web coverage + backend + E2E) **sıralı** çalıştırın.
-- CalorieTracker ve EcomLicence repolarında düz metin token'lı remote var (dokunulmadı; kullanıcı bilgilendirilmeli, token rotasyonu önerildi).
+- **Kapsam kuralı (kullanıcı talimatı, kalıcı):** yalnız `dotnet-qodrion` ve `dotnet-qodrion-docs`. `OCA1782` altındaki diğer repo/projelere (ve makinedeki diğer projelerin konteynerlerine) **müdahale edilmez, taranmaz**; başka bir yerde bir sorun fark edilse bile eylem yapılmaz.
+- GitHub branch protection bu repoda **kullanılamıyor** (özel repo + Free plan, API 403); `main` koruması yok. Koruma yerine CI + PR şablonu + CODEOWNERS (Free planda CODEOWNERS zorunlu kılınamaz) kullanılıyor.
 
 ## 5. Yeni session için başlangıç mesajı
 ```
