@@ -30,7 +30,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 | 36 kural fiilen üretiliyor | ✅ | QODR-0155 doğrulaması | — |
 | Gerçek gitleaks / Roslyn semantic model / OSV varsayılan | ❌ | 3 regex, syntax+isim heuristiği, OSV opt-in | QODR-0169 |
 | SEC-005 SQL injection data-flow | ❌ | yalnız doğrudan `new SqlCommand(...)` | QODR-0177 |
-| Differential Scan Lite, `scanMode`, `buildTestEnabled` | ❌ | `Profile` hep `Full` (incremental dosya-hash taraması var) | QODR-0167 |
+| Differential Scan Lite, `scanMode`, `buildTestEnabled` | 🟡 | ✅ scanMode (Full/Incremental/Differential working copy↔HEAD), Git-yoksa-pasif, roadmap seçenekleri pasif (QODR-0167). `buildTestEnabled` alanı var ama true reddedilir | build/test motoru → QODR-0173 |
 
 ## 4. Risk ve gate (v6.1 §8-10)
 | Gereksinim | Durum | Kanıt | Açık iş |

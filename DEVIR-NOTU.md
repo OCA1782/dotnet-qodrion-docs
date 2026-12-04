@@ -70,6 +70,11 @@ Kullanıcının talimatı: fazları sırayla uygula; her faz sonunda docs + DEVI
 - **Final test sonrası eklenenler:** Golden Repo testi sabit referans tarihe bağlandı (tarih duyarlı lifecycle ile takvim kırılması); `security.yml` düzeltmeleri (Trivy resmi imaj, CodeQL `actions: read` + artifact); web imajından npm kaldırıldı (Trivy CRITICAL), Next `node` ile başlar. **Push sonrası GitHub'da `Security` iş akışının yeşil olduğu doğrulanmalı.**
 - Komutlar: backend `docker run ... bash cov.sh` benzeri (bkz. §3); mutasyon `dotnet stryker` (~35 dk); web `npm run test:coverage`; E2E `e2e/README.md`.
 
+- **QODR-0167 tamamlandı** (Differential Scan Lite + scanMode; bkz. `tasks/completed/QODR-0167-…`). Açık notların analizi/kararları: `architecture/qodr-0167-acik-notlar-analizi-ve-kararlar.md` (flake kök nedeni bulundu, Dependabot toplu karar, Node 24, branch protection, CatalogIQ remote).
+- **Sıradaki backlog:** QODR-0172 → 0174 → 0171 → 0173 → 0170 (Anthropic 13 göçü dahil) → 0168/0169/0175/0176/0177/0178. Her görev: PR şablonu + matris + DEVIR güncellemesi + commit/push.
+- Docker Desktop bellek baskısı altında takılabiliyor (WSL ~4 GB): ağır koşuları (web coverage + backend + E2E) **sıralı** çalıştırın.
+- CalorieTracker ve EcomLicence repolarında düz metin token'lı remote var (dokunulmadı; kullanıcı bilgilendirilmeli, token rotasyonu önerildi).
+
 ## 5. Yeni session için başlangıç mesajı
 ```
 Qodrion'a devam: D:\OCA-TAXTEN\GIT-PROJECTS\DOTNET\dotnet-qodrion-docs\DEVIR-NOTU.md ve
