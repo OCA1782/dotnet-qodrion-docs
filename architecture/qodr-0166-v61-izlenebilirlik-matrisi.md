@@ -39,7 +39,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 | Blast Radius / Test Coverage Risk gerçek sinyal | 🟡 | Proxy/sabit sinyal | QODR-0173 |
 | Build/Test → Block, 5 gate, kategori skoru | ❌ | Yok | QODR-0173 |
 | AcceptedRisk azami süre | ✅ | `Governance:SuppressionMaxDays` (90): gelecekte + azami süre, aşan 400; audit'te `ExpiresAt` | QODR-0174 (tamamlandı) |
-| `thresholds_json`/scope RiskScore'da | ❌ | — | QODR-0171 |
+| `thresholds_json`/scope RiskScore'da | ✅ | `RiskScore.ScopeType/ScopeId/ThresholdsJson` (gate eşikleri, kaynak default\|tenant) | QODR-0171 (tamamlandı) |
 
 ## 5. AI katmanı (v6.1 §9)
 | Gereksinim | Durum | Kanıt | Açık iş |
@@ -52,7 +52,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 ## 6. Veri modeli ve rapor (v6.1 §7, §11)
 | Gereksinim | Durum | Kanıt | Açık iş |
 |---|---|---|---|
-| `FindingEvidence`, `RepositorySnapshot` entity'leri | ❌ | Yok | QODR-0171 |
+| `FindingEvidence`, `RepositorySnapshot` entity'leri | ✅ | Tablolar + migration geri doldurma; sapmalar: dizin özeti (`FileCount`+SHA256), `redacted_snippet` Worker'da QODR-0170'e kadar boş | QODR-0171 (tamamlandı) |
 | `RollbackGuidanceShown` audit event'i | ✅ | Rehber gösterildiğinde `POST /api/patch-runs/{id}/rollback-guidance` yazar | QODR-0172 (tamamlandı) |
 | Remediation dry-run "temp sandbox + build", local branch | ❌ | Yerinde syntax parse, yalnız diff | QODR-0175 |
 | Rapor (MD/DOCX/PDF, secret sızmaz) | ✅ | E2E 70/70 | — |
