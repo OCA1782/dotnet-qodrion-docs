@@ -38,7 +38,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 | Deterministik skor + ağırlıklar | ✅ | `RiskScoreCalculator`; mutasyon testi %79 (QODR-0164), kesin değer testleri | — |
 | Blast Radius / Test Coverage Risk gerçek sinyal | 🟡 | Proxy/sabit sinyal | QODR-0173 |
 | Build/Test → Block, 5 gate, kategori skoru | ❌ | Yok | QODR-0173 |
-| AcceptedRisk azami süre | ❌ | Süre isteniyor ama üst sınır yok | QODR-0174 |
+| AcceptedRisk azami süre | ✅ | `Governance:SuppressionMaxDays` (90): gelecekte + azami süre, aşan 400; audit'te `ExpiresAt` | QODR-0174 (tamamlandı) |
 | `thresholds_json`/scope RiskScore'da | ❌ | — | QODR-0171 |
 
 ## 5. AI katmanı (v6.1 §9)
