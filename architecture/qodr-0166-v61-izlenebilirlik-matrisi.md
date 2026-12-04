@@ -1,0 +1,65 @@
+# QODR-0166 — v6.1 ↔ kod izlenebilirlik matrisi
+
+Tarih: 2026-12-04 · Kaynaklar: `analysis/…v6_1…pdf`, `architecture/qodr-0155-v6-1-uyum-denetimi.md` (denetim), bu turun (QODR-0158..0166) çalışmaları.
+Amaç: her v6.1 gereksinimini **durum + kanıt (kod/test) + açık iş (görev)** ile eşlemek; yeni sapma sessizce oluşmasın. Güncelleme kuralı: bir gereksinim kapanınca satır güncellenir, açıksa görev kimliği yazılır (PR şablonundaki "v6.1 sapma" onay kutusu).
+
+Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 kapsamı dışı/kayıt kararı
+
+## 1. Roller ve yetki (v6.1 §4)
+| Gereksinim | Durum | Kanıt | Açık iş |
+|---|---|---|---|
+| Onay yetkisi yalnız Approver (Admin onaylayamaz) | ✅ | `Policies.ApproverOnly`; E2E "Admin plan onaylayamaz (403)"; QODR-0158 | — |
+| Rol bazlı menü/ekran görünürlüğü | ✅ | `web/lib/roles.ts`; Playwright `02-roles.spec.ts` | — |
+| Tenant izolasyonu | ✅ | 13 entity'de EF global filtre (QODR-0161), `CrossTenantRegressionTests`, endpoint sözleşme testi | — |
+
+## 2. Mimari / güvenilirlik (v6.1 §12-13)
+| Gereksinim | Durum | Kanıt | Açık iş |
+|---|---|---|---|
+| RabbitMQ retry / dead-letter | ✅ | `DeadLetter` (3 deneme → `*.dead`), QODR-0161 | — |
+| Mesaj kaybı olmaması | ✅ | Outbox + SKIP LOCKED + reconciler (QODR-0160/0161) | — |
+| Audit append-only | ✅ | ChangeTracker koruması + **DB trigger** (`AuditLogAppendOnlyTrigger`, QODR-0166; PG testi) | — |
+| Retention süreleri (30/7/180/180/90/90) | 🟡 | Değerler doğru ve **yapılandırılabilir** (`Retention:*`, QODR-0166) | Suppression 365 gün temizliği + `SuppressionExpiring` ön bildirimi → QODR-0172 |
+| Raw analyzer output 30 gün, artifact 7 gün | ✅ | `ArtifactRetentionJob` (yapılandırılabilir) | — |
+| Analyzer child-process izolasyonu ("crash ana worker'ı düşürmez") | ❌ | — | QODR-0168 |
+| Gözlemlenebilirlik | ✅ | OpenTelemetry, korelasyon kimliği, `/health/*`, `/api/ops/messaging` (QODR-0161/0162/0165) | Worker/Agent OTel → QODR-0178 |
+
+## 3. Analyzer derinliği (v6.1 §6)
+| Gereksinim | Durum | Kanıt | Açık iş |
+|---|---|---|---|
+| Legacy lifecycle registry güncellenebilir + tarih duyarlı | ✅ | `DotNetLifecycleRegistry` (QODR-0166): 8/9 bugün EOL-001 | Yeni .NET çıkınca tabloya satır eklemek |
+| 36 kural fiilen üretiliyor | ✅ | QODR-0155 doğrulaması | — |
+| Gerçek gitleaks / Roslyn semantic model / OSV varsayılan | ❌ | 3 regex, syntax+isim heuristiği, OSV opt-in | QODR-0169 |
+| SEC-005 SQL injection data-flow | ❌ | yalnız doğrudan `new SqlCommand(...)` | QODR-0177 |
+| Differential Scan Lite, `scanMode`, `buildTestEnabled` | ❌ | `Profile` hep `Full` (incremental dosya-hash taraması var) | QODR-0167 |
+
+## 4. Risk ve gate (v6.1 §8-10)
+| Gereksinim | Durum | Kanıt | Açık iş |
+|---|---|---|---|
+| Deterministik skor + ağırlıklar | ✅ | `RiskScoreCalculator`; mutasyon testi %79 (QODR-0164), kesin değer testleri | — |
+| Blast Radius / Test Coverage Risk gerçek sinyal | 🟡 | Proxy/sabit sinyal | QODR-0173 |
+| Build/Test → Block, 5 gate, kategori skoru | ❌ | Yok | QODR-0173 |
+| AcceptedRisk azami süre | ❌ | Süre isteniyor ama üst sınır yok | QODR-0174 |
+| `thresholds_json`/scope RiskScore'da | ❌ | — | QODR-0171 |
+
+## 5. AI katmanı (v6.1 §9)
+| Gereksinim | Durum | Kanıt | Açık iş |
+|---|---|---|---|
+| Tenant izolasyonlu AI uçları | ✅ | QODR-0155 G1 | — |
+| Redaction (kod/sır dışarı çıkmaz) | 🟡 | 4 regex | Genişletme (JWT/bearer/connection string/TC) → QODR-0170 |
+| AST Context Slicer, yapısal hallucination guard, TR forbidden-remediation | ❌ | Metadata-only; anahtar kelime guard | QODR-0170 |
+| Sağlayıcı testleri | ✅ | `AiProviderHttpTests` (QODR-0160) | — |
+
+## 6. Veri modeli ve rapor (v6.1 §7, §11)
+| Gereksinim | Durum | Kanıt | Açık iş |
+|---|---|---|---|
+| `FindingEvidence`, `RepositorySnapshot` entity'leri | ❌ | Yok | QODR-0171 |
+| `RollbackGuidanceShown` audit event'i | ❌ | Hiç yazılmıyor | QODR-0172 |
+| Remediation dry-run "temp sandbox + build", local branch | ❌ | Yerinde syntax parse, yalnız diff | QODR-0175 |
+| Rapor (MD/DOCX/PDF, secret sızmaz) | ✅ | E2E 70/70 | — |
+| Golden Repo precision/recall (gerçek) | 🟡 | Totolojik test | QODR-0176 |
+
+## 7. Kayıt kararları (v6.1 kapsam dışı — kod eksiği değil)
+Notification Center, DevOps/Agent Operator rolü, sekmeli Project Detail, ek scan profilleri, risk trendi, AI local-only modu, Roslyn SyntaxRewriter yamaları, beş ayrı gate (QODR-0173'te kısmen), audit olay kataloğu genişletmesi, Golden Repo admin ekranı: **⚪** (bkz. qodr-0155 §6).
+
+## 8. Bu turda (QODR-0158..0166) kapanan spec kalemleri
+Approver-only (0158), tenant filtresi + dead-letter + audit-benzeri görünürlük (0161), yapılandırma doğrulaması/health (0162), OpenAPI sözleşme kilidi (0163), mutasyon testi (0164), DataProtection şifreleme (0165), **audit DB append-only, retention yapılandırılabilirliği, tarih duyarlı lifecycle (0166)**.

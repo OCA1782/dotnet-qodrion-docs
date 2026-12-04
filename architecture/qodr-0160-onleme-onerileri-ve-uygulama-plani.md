@@ -70,4 +70,4 @@ Bu tablo her faz tamamlandığında güncellenir; ayrıntı için `DEVIR-NOTU.md
 | 3 | QODR-0163 | tamamlandı (2026-12-04) |
 | 4 | QODR-0164 | tamamlandı (2026-12-04) |
 | 5 | QODR-0165 | tamamlandı (2026-12-04) |
-| 6 | QODR-0166 | planlandı |
+| 6 | QODR-0166 | tamamlandı (2026-12-04); kalan sapmalar QODR-0167..0178 |
