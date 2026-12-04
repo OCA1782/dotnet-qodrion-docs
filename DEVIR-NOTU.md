@@ -3,7 +3,7 @@
 **Yeni bir session'ın kaldığı yerden devam edebilmesi için periyodik güncellenen aktarım notu.** Önce bu dosya, sonra `architecture/qodr-0160-onleme-onerileri-ve-uygulama-plani.md` ve ilgili `tasks/` dosyaları okunmalı.
 Önceki sürüm (2026-11-29, QODR-0155/0156/0157 dönemi) tarihi kayıttır: docs repo git geçmişinde `d12c5ce`.
 
-**Son güncelleme: 2026-12-04 — durum: Faz 0–6 (QODR-0158..0166) tamamlandı; sıradaki adım: FİNAL KAPSAMLI TEST (kullanıcı talimatı madde 4).**
+**Son güncelleme: 2026-12-04 — durum: Faz 0–6 (QODR-0158..0166) ve final kapsamlı test tamamlandı (bkz. `architecture/qodr-0160-final-test-raporu.md`); kalan iş QODR-0167..0178 backlog.**
 
 ## 0. Kimlik ve konum
 - Code repo: `D:\OCA-TAXTEN\GIT-PROJECTS\DOTNET\dotnet-qodrion` (GitHub `OCA1782/dotnet-qodrion`, private)
@@ -20,7 +20,7 @@
 | QODR-0159 | Kapsamlı test, ≥%90 kapsam, 6 gerçek hata düzeltmesi (çapraz-tenant dahil) | `tasks/completed/QODR-0159-…` |
 | QODR-0160 | Outbox, idempotent tüketiciler, AI sağlayıcı baseUrl, Program.cs DI çıkarımı, Playwright E2E, compose port/CORS düzeltmesi, plan dokümanı | `tasks/completed/QODR-0160-…`, `architecture/qodr-0160-…` |
 
-Ölçümler (QODR-0161 sonu): backend 598 test, satır %92,8 / dal %82,7 (QODR-0160 sonu: 590 / %93,4); web 398 test, satır %92,7 / dal %81,2; canlı API E2E 70/70; Playwright 5/5.
+Ölçümler (FİNAL): backend 685 test, satır %92,9 / dal %83,3; web 411 test, satır %92,75; API E2E 70/70; Playwright 12/12; mutasyon %77,7 (eski ölçümler: QODR-0161 sonu 598 test / %92,8); web 398 test, satır %92,7 / dal %81,2; canlı API E2E 70/70; Playwright 5/5.
 
 ## 2. Fazlı plan durumu
 Plan: `architecture/qodr-0160-onleme-onerileri-ve-uygulama-plani.md`. Faz bitince bu tablo ve o dokümanın §5'i güncellenir, commit+push yapılır.
@@ -66,6 +66,9 @@ Kullanıcının talimatı: fazları sırayla uygula; her faz sonunda docs + DEVI
 - Faz 6 eklenenler: `DotNetLifecycleRegistry` (tarih duyarlı; .NET 8/9 artık EOL-001), `RetentionOptions` (`Retention:*`), audit DB trigger (`AuditLogAppendOnlyTrigger`), `architecture/qodr-0166-v61-izlenebilirlik-matrisi.md`, backlog QODR-0167..0178 (kalan v6.1 sapmaları), `.github/pull_request_template.md`, `.github/CODEOWNERS`.
 - **Karar bekleyen:** GitHub branch protection (main'e doğrudan push'u engeller) — sahibinin onayı olmadan açılmadı.
 - **Kalan iş = backlog QODR-0167..0178** (büyük v6.1 sapmaları). Her biri başlarken matristeki satırı ve PR şablonunu kullan.
+
+- **Final test sonrası eklenenler:** Golden Repo testi sabit referans tarihe bağlandı (tarih duyarlı lifecycle ile takvim kırılması); `security.yml` düzeltmeleri (Trivy resmi imaj, CodeQL `actions: read` + artifact); web imajından npm kaldırıldı (Trivy CRITICAL), Next `node` ile başlar. **Push sonrası GitHub'da `Security` iş akışının yeşil olduğu doğrulanmalı.**
+- Komutlar: backend `docker run ... bash cov.sh` benzeri (bkz. §3); mutasyon `dotnet stryker` (~35 dk); web `npm run test:coverage`; E2E `e2e/README.md`.
 
 ## 5. Yeni session için başlangıç mesajı
 ```
