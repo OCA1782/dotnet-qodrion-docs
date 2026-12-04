@@ -20,7 +20,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 | Audit append-only | ✅ | ChangeTracker koruması + **DB trigger** (`AuditLogAppendOnlyTrigger`, QODR-0166; PG testi) | — |
 | Retention süreleri (30/7/180/180/90/90) | 🟡 | Değerler doğru ve **yapılandırılabilir** (`Retention:*`, QODR-0166) | Suppression 365 gün temizliği + `SuppressionExpiring` ön bildirimi → **QODR-0172 tamamlandı** (`Retention:SuppressionDaysAfterExpiry`, `Governance:SuppressionExpiringNoticeDays`) |
 | Raw analyzer output 30 gün, artifact 7 gün | ✅ | `ArtifactRetentionJob` (yapılandırılabilir) | — |
-| Analyzer child-process izolasyonu ("crash ana worker'ı düşürmez") | ❌ | — | QODR-0168 |
+| Analyzer child-process izolasyonu ("crash ana worker'ı düşürmez") | ✅ | `ChildProcessAnalyzerExecutor`: analyzer başına süreç, zaman aşımı, bellek+çıktı sınırı, temiz ortam; çökme→analyzer Failed, scan PartialCompleted; gerçek StackOverflow/sonsuz döngü testleri | QODR-0168 (tamamlandı); süre ek yükü ölçümü |
 | Gözlemlenebilirlik | ✅ | OpenTelemetry, korelasyon kimliği, `/health/*`, `/api/ops/messaging` (QODR-0161/0162/0165) | Worker/Agent OTel → QODR-0178 |
 
 ## 3. Analyzer derinliği (v6.1 §6)
