@@ -45,14 +45,14 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 | Gereksinim | Durum | Kanıt | Açık iş |
 |---|---|---|---|
 | Tenant izolasyonlu AI uçları | ✅ | QODR-0155 G1 | — |
-| Redaction (kod/sır dışarı çıkmaz) | 🟡 | 4 regex | Genişletme (JWT/bearer/connection string/TC) → QODR-0170 |
-| AST Context Slicer, yapısal hallucination guard, TR forbidden-remediation | ❌ | Metadata-only; anahtar kelime guard | QODR-0170 |
+| Redaction (kod/sır dışarı çıkmaz) | ✅ | `SecretRedactor` (Api+Worker ortak): AWS, özel anahtar, JWT, Bearer, URL kimliği, bağlantı dizesi, sır atamaları, TC kimlik (sağlama toplamı), IBAN (mod-97), e-posta; pozitif+negatif korpus testi | QODR-0170 (tamamlandı) |
+| AST Context Slicer, yapısal hallucination guard, TR forbidden-remediation | ✅ | Worker `CodeSliceExtractor` (Roslyn üye dilimi, redakte, SEC-001'de yok) → `FindingEvidence.RedactedSnippet` → AI bağlamı/prompt v4; `AiGroundingValidator` (uydurma kural/dosya/satır → NeedsReview); Türkçe yasaklı öneri; UI Stub uyarısı; Anthropic SDK 13 | gerçek Anthropic duman testi (SDK 13 Bearer farkı) |
 | Sağlayıcı testleri | ✅ | `AiProviderHttpTests` (QODR-0160) | — |
 
 ## 6. Veri modeli ve rapor (v6.1 §7, §11)
 | Gereksinim | Durum | Kanıt | Açık iş |
 |---|---|---|---|
-| `FindingEvidence`, `RepositorySnapshot` entity'leri | ✅ | Tablolar + migration geri doldurma; sapmalar: dizin özeti (`FileCount`+SHA256), `redacted_snippet` Worker'da QODR-0170'e kadar boş | QODR-0171 (tamamlandı) |
+| `FindingEvidence`, `RepositorySnapshot` entity'leri | ✅ | Tablolar + migration geri doldurma; sapmalar: dizin özeti (`FileCount`+SHA256), `redacted_snippet` QODR-0170'te Worker tarafından dolduruluyor (SEC-001 hariç) | QODR-0171 (tamamlandı) |
 | `RollbackGuidanceShown` audit event'i | ✅ | Rehber gösterildiğinde `POST /api/patch-runs/{id}/rollback-guidance` yazar | QODR-0172 (tamamlandı) |
 | Remediation dry-run "temp sandbox + build", local branch | ❌ | Yerinde syntax parse, yalnız diff | QODR-0175 |
 | Rapor (MD/DOCX/PDF, secret sızmaz) | ✅ | E2E 70/70 | — |
