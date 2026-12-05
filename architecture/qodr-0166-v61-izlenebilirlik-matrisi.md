@@ -54,7 +54,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 |---|---|---|---|
 | `FindingEvidence`, `RepositorySnapshot` entity'leri | ✅ | Tablolar + migration geri doldurma; sapmalar: dizin özeti (`FileCount`+SHA256), `redacted_snippet` QODR-0170'te Worker tarafından dolduruluyor (SEC-001 hariç) | QODR-0171 (tamamlandı) |
 | `RollbackGuidanceShown` audit event'i | ✅ | Rehber gösterildiğinde `POST /api/patch-runs/{id}/rollback-guidance` yazar | QODR-0172 (tamamlandı) |
-| Remediation dry-run "temp sandbox + build", local branch | ❌ | Yerinde syntax parse, yalnız diff | QODR-0175 |
+| Remediation dry-run "temp sandbox + build", local branch | ✅ | Geçici kopyada yığılmış yamalar + gerçek birleşik diff (`git apply --check`) + `dotnet build/test` (BuildFailed→DryRunFailed) + yerel dal önerisi; kaynak klasör değişmez (testli) | QODR-0175 (tamamlandı); build için BuildTest opt-in |
 | Rapor (MD/DOCX/PDF, secret sızmaz) | ✅ | E2E 70/70 | — |
 | Golden Repo precision/recall (gerçek) | 🟡 | Totolojik test | QODR-0176 |
 
