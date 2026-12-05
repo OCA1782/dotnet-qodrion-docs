@@ -1,3 +1,5 @@
+> **NOT (2026-12-05, QODR-0179):** golden-scan şimdi **211 bulgu** üretir (162 → 211): §5'teki kural hataları düzeltildi (xmlns, CI yorum, partial controller, ARCH-005 çoklu döngü, Dockerfile.*, SEC-001/CONFIG dedupe vb.) ve SEC-006/007/008, CONFIG-004/005, DEP-004, CICD-003 eklendi. Güncel referans: `dotnet-qodrion/tools/golden-scan/expected.json` ve `tasks/completed/QODR-0179-…`.
+
 > **NOT (2026-12-05, QODR-0176):** bu belge 2026-12-04'te üretilmiş 162 bulgulu ESKİ referanstır (bayat). Güncel doğruluk kümesi ve ölçümler: `tasks/completed/QODR-0176-…` ve kod repo `tests/Qodrion.Worker.Tests/Corpus/labels.json` (elle triyajlı), regresyon golden'ı `tools/golden-scan/expected.json` (175 bulgu).
 
 # FOR_QODRION — Beklenen Qodrion Çıktıları (Altın Referans)
