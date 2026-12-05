@@ -56,7 +56,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 | `RollbackGuidanceShown` audit event'i | ✅ | Rehber gösterildiğinde `POST /api/patch-runs/{id}/rollback-guidance` yazar | QODR-0172 (tamamlandı) |
 | Remediation dry-run "temp sandbox + build", local branch | ✅ | Geçici kopyada yığılmış yamalar + gerçek birleşik diff (`git apply --check`) + `dotnet build/test` (BuildFailed→DryRunFailed) + yerel dal önerisi; kaynak klasör değişmez (testli) | QODR-0175 (tamamlandı); build için BuildTest opt-in |
 | Rapor (MD/DOCX/PDF, secret sızmaz) | ✅ | E2E 70/70 | — |
-| Golden Repo precision/recall (gerçek) | 🟡 | Totolojik test | QODR-0176 |
+| Golden Repo precision/recall (gerçek) | ✅ | Repoda etiketli korpus (29 proje, elle triyajlı doğruluk kümesi) + `CorpusPrecisionRecallTests` (eşik altı CI'yı kırar, rapor, performans bütçesi). Ölçüm: precision %98,3 · recall (eşlenebilir) %92,5 · recall (tümü) %64,7 | QODR-0176 (tamamlandı); **gerçek açık kaynak repo ölçümü yok** (sentetik korpus) |
 
 ## 7. Kayıt kararları (v6.1 kapsam dışı — kod eksiği değil)
 Notification Center, DevOps/Agent Operator rolü, sekmeli Project Detail, ek scan profilleri, risk trendi, AI local-only modu, Roslyn SyntaxRewriter yamaları, beş ayrı gate (QODR-0173'te uygulandı), audit olay kataloğu genişletmesi, Golden Repo admin ekranı: **⚪** (bkz. qodr-0155 §6).

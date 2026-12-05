@@ -1,3 +1,5 @@
+> **NOT (2026-12-05, QODR-0176):** bu belge 2026-12-04'te üretilmiş 162 bulgulu ESKİ referanstır (bayat). Güncel doğruluk kümesi ve ölçümler: `tasks/completed/QODR-0176-…` ve kod repo `tests/Qodrion.Worker.Tests/Corpus/labels.json` (elle triyajlı), regresyon golden'ı `tools/golden-scan/expected.json` (175 bulgu).
+
 # FOR_QODRION — Beklenen Qodrion Çıktıları (Altın Referans)
 
 **Üretim tarihi:** 2026-12-04 · **Kaynak:** `dotnet-qodrion/src/Qodrion.Worker` analizörleri (Analyzers/, Fingerprint/, Orchestration/) bu klasördeki 29 projeye karşı **gerçekten çalıştırıldı** (`ScanOrchestrator.RunAsync`, varsayılan 10 analizör, OSV canlı sorgusu **kapalı**, `ChangedFiles=null` = tam tarama, saat = sistem saati 2026-12-04). Aşağıdaki "Beklenen (bugünkü) çıktı" tabloları bu koşunun birebir sonucudur; Qodrion uygulamasından (API/UI/DB) gelen sonuçlar bunlarla karşılaştırılarak teyit edilir.
