@@ -28,7 +28,7 @@ Durum: ✅ karşılandı · 🟡 kısmen · ❌ açık (görev var) · ⚪ v6.1 
 |---|---|---|---|
 | Legacy lifecycle registry güncellenebilir + tarih duyarlı | ✅ | `DotNetLifecycleRegistry` (QODR-0166): 8/9 bugün EOL-001 | Yeni .NET çıkınca tabloya satır eklemek |
 | 36 kural fiilen üretiliyor | ✅ | QODR-0155 doğrulaması | — |
-| Gerçek gitleaks / Roslyn semantic model / OSV varsayılan | ❌ | 3 regex, syntax+isim heuristiği, OSV opt-in | QODR-0169 |
+| Gerçek gitleaks / Roslyn semantic model / OSV varsayılan | ✅ | Genişletilmiş yerleşik sır kural seti + opsiyonel gerçek gitleaks (fail-open, `--redact`); Roslyn `CSharpCompilation` semantic (fail-safe sezgi); OSV varsayılan açık + diskte önbellek + opt-out; golden: +14 doğru SEC-001, 1 FP elendi | QODR-0169 (tamamlandı); **gerçek gitleaks ikilisiyle doğrulama** |
 | SEC-005 SQL injection data-flow | ❌ | yalnız doğrudan `new SqlCommand(...)` | QODR-0177 |
 | Differential Scan Lite, `scanMode`, `buildTestEnabled` | 🟡 | ✅ scanMode (Full/Incremental/Differential working copy↔HEAD), Git-yoksa-pasif, roadmap seçenekleri pasif (QODR-0167). ✅ `buildTestEnabled` (QODR-0173): kabul edilir; Worker `dotnet build/test` motoru (operatör opt-in'li, sandbox sınırlı) | sandbox sertleştirme (ayrı kapsayıcı/egress) → görev adayı |
 
