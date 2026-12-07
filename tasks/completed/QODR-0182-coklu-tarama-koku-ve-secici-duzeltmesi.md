@@ -20,6 +20,9 @@ Durum: **uygulandı ve doğrulandı** (2026-12-07). Kaynak: kullanıcı geri bil
 - Canlı yığın (2 kök): kök listesi, ikinci kök içinde gezinme (`parent=""`), `C:\Windows` açık hata mesajıyla reddedildi.
 - **Koşulmadı:** pencerenin tarayıcıda görsel doğrulaması (taşma düzeltmesi dahil), web vitest/backend tam takımı, Playwright, GitHub CI (faturalama).
 
+## Ek (aynı gün): tüm sürücülerde gezinme
+Kullanıcı "bilgisayarımdaki herhangi bir diski/klasörü gezemiyorum" dedi → yerel `.env`: `QODRION_SCAN_ROOT=D:/`, `QODRION_SCAN_ROOT_2=C:/` (kod değişmeden çok kök mekanizmasıyla). Canlı API: `D:\`, `C:\`, `C:\Users` listelendi. Kod düzeltmesi: sürücü kökü `D:` yerine `D:\` gösterilir (üst klasör dahil); `FolderBrowserTests` +1 (23/23). Uyarı: kimliği doğrulanmış her kullanıcı bu sürücülerde salt-okunur gezip tarayabilir — yalnızca yerel/tek kullanıcılı kullanım.
+
 ## Notlar
 - En çok 3 ek kök; yeni kök için `docker compose up -d api worker`.
 - Yerel `.env` (git dışı) deneme için ikinci kök olarak docs reposunu içerir; kullanıcı kendi klasörüyle değiştirir.
