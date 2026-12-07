@@ -13,5 +13,12 @@ Durum: **uygulandı ve doğrulandı** (2026-12-07). Kaynak: kullanıcı geri bil
 Web vitest **481/481** (`workflow-stepper.test.tsx`), `tsc` + `eslint` temiz, web yığını yeniden derlendi.
 **Koşulmadı:** tarayıcıda görsel doğrulama, E2E, GitHub CI (faturalama).
 
+## Sonraki güncelleme (2026-12-08) — ortak başlık, tamamlanma kuralları, kilit, renkler
+- **Ortak başlık:** `WorkflowPageHeader` (geri bağlantı + başlık + rozetler + eylemler + şerit); tüm akış ekranlarında. "Buradasınız" / "Sıradaki" iki panelli alt bölüm.
+- **Tamamlanma kuralları** (sayfayı ziyaret etmek adımı tamamlamaz): 1 = proje var; 2 = tarama başarıyla bitti; 3 = "Risk skorunu okudum" onay düğmesi; 4 = "Bulguları inceledim" onay düğmesi (geri alınabilir); 5 = düzeltme planı oluşturuldu; 6 = bu kullanıcı rapor üretti (eski raporlar sayılmaz). Sıradaki adım ilk tamamlanmamış zorunlu adımdır (5 opsiyonel).
+- **Sıralı kilit:** önceki adımlar bitmeden sonrakiler tıklanamaz; `WorkflowGate` Bulgular (3 gerekir) ve Rapor (3,4 gerekir) sayfalarını doğrudan URL ile de engeller (`findings/layout.tsx`, `reports/layout.tsx`).
+- **Renkler:** tamamlandı = yeşil + tik; sıradaki = mavi; başlanmadı = sarı (opsiyonel kesikli); iptal/başarısız tarama = kırmızı + X; reddedilen düzeltme planı = gri + yasak simgesi.
+- **İlerleme deposu:** `web/lib/workflow-progress.ts`, tarayıcıda (localStorage `qodrion_workflow_v2:<scanId>`); 3/4/5 ve "reddedildi" durumu **tarayıcıya özeldir** (sunucuda tutulmaz) — sunucuya taşımak açık karar.
+
 ## Kalanlar
-Düzeltme planı sayfası ve proje listesinde şerit yok.
+Düzeltme planı sayfası ve proje listesinde şerit yok. Adım 4 ölçütü onay düğmesidir (daha sıkı ölçüt mümkün). İlerleme sunucu tarafında saklanmıyor.
