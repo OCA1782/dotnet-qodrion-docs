@@ -3,7 +3,7 @@
 **Yeni bir session'ın kaldığı yerden devam edebilmesi için periyodik güncellenen aktarım notu.** Önce bu dosya, sonra `architecture/qodr-0160-onleme-onerileri-ve-uygulama-plani.md` ve ilgili `tasks/` dosyaları okunmalı.
 Önceki sürüm (2026-11-29, QODR-0155/0156/0157 dönemi) tarihi kayıttır: docs repo git geçmişinde `d12c5ce`.
 
-**Son güncelleme: 2026-12-07 (QODR-0180: Local Klasör "Gözat" seçicisi eklendi — `tasks/completed/QODR-0180-klasor-secici-gozat.md`; GitHub CI faturalama nedeniyle başlamıyor, kodla ilgisiz). Önceki: 2026-12-05 (QODR-0179 uygulandı; QODR-0167..0179 backlog bitti) — durum: Faz 0–6 (QODR-0158..0166) ve final kapsamlı test tamamlandı (bkz. `architecture/qodr-0160-final-test-raporu.md`); kalan iş yok (backlog boş; yeni adaylar QODR-0179 sonundaki "Kalanlar").**
+**Son güncelleme: 2026-12-07 (QODR-0181: oturum süresi uyarısı + `/api/auth/refresh` ile uzatma — `tasks/completed/QODR-0181-oturum-suresi-uyarisi-ve-uzatma.md`; önceki: QODR-0180: Local Klasör "Gözat" seçicisi eklendi — `tasks/completed/QODR-0180-klasor-secici-gozat.md`; GitHub CI faturalama nedeniyle başlamıyor, kodla ilgisiz). Önceki: 2026-12-05 (QODR-0179 uygulandı; QODR-0167..0179 backlog bitti) — durum: Faz 0–6 (QODR-0158..0166) ve final kapsamlı test tamamlandı (bkz. `architecture/qodr-0160-final-test-raporu.md`); kalan iş yok (backlog boş; yeni adaylar QODR-0179 sonundaki "Kalanlar").**
 
 ## 0. Kimlik ve konum
 - Code repo: `D:\OCA-TAXTEN\GIT-PROJECTS\DOTNET\dotnet-qodrion` (GitHub `OCA1782/dotnet-qodrion`, private)
