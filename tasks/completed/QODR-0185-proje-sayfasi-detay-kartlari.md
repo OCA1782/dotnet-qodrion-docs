@@ -10,6 +10,9 @@ Durum: **uygulandı ve doğrulandı** (2026-12-07). Kaynak: kullanıcı geri bil
 | Proje sayfası | Sıra: sıradaki adım (taranmamışsa) → son tarama kartı → proje bilgileri → rehber → Scan Geçmişi; geçmişe **Süre** sütunu ve satır başına **Detay** düğmesi |
 | `useProjectScans` | Son tarama terminal olana kadar 3 sn'de bir yenileme (`refetchInterval`) |
 
+## Ek (aynı gün): sıralama ve iyileştirmeler
+Kullanıcı sırayı belirledi: **1) Proje Bilgileri → 2) Son Tarama Sonucu → 3) Scan Geçmişi** (taranmamışsa 2. sırada "Sıradaki adım" kartı). Eklemeler: bulgu yollarında ortak klasör önekinin atılması (`relativizePaths`, tam yol `title`'da; konteyner yolu gürültüsü azaldı), önceki taramaya göre skor değişimi ("90 → 75 (-15, iyileşti)", kötüleşme kırmızı), kategori dağılımı satırı, gösterilenden fazla bulgu notu. Bulgu başına doğrudan detay bağlantısı yapılmadı (bulgular sayfasının id ile açılması gerekir; ayrı iş). Testler: web **471/471**.
+
 ## Doğrulama
 - Web vitest **468/468** (yeni `project-detail-cards.test.tsx` 5 test); `tsc` + `eslint` temiz; web yığını yeniden derlendi.
 - **Koşulmadı:** tarayıcıda görsel doğrulama, E2E, GitHub CI (faturalama).
