@@ -23,6 +23,9 @@ Durum: **uygulandı ve doğrulandı** (2026-12-07). Kaynak: kullanıcı geri bil
 ## Ek (aynı gün): tüm sürücülerde gezinme
 Kullanıcı "bilgisayarımdaki herhangi bir diski/klasörü gezemiyorum" dedi → yerel `.env`: `QODRION_SCAN_ROOT=D:/`, `QODRION_SCAN_ROOT_2=C:/` (kod değişmeden çok kök mekanizmasıyla). Canlı API: `D:\`, `C:\`, `C:\Users` listelendi. Kod düzeltmesi: sürücü kökü `D:` yerine `D:\` gösterilir (üst klasör dahil); `FolderBrowserTests` +1 (23/23). Uyarı: kimliği doğrulanmış her kullanıcı bu sürücülerde salt-okunur gezip tarayabilir — yalnızca yerel/tek kullanıcılı kullanım.
 
+## Ek 2 (aynı gün): dosya gezgini davranışı
+Kullanıcı "file explorer gibi bir alan, oradan seçim yapabilelim" dedi (tek tık klasöre giriyordu, seçim belirsizdi). `FolderPicker` yeniden düzenlendi: tek tık = vurgula/seç, çift tık veya Enter = gir, adres çubuğu (yol yaz + Enter), kök listesinde disk simgeleri, alt çubukta "Seçilecek: …", **Seç** düğmesi (vurgulanan, yoksa bulunulan klasör; kök listesinde kapalı). Yeni `web/tests/components/folder-picker.test.tsx` (4 test); tsc/eslint temiz. İşletim sisteminin yerel klasör penceresi açılamaz (tarayıcı gerçek yolu vermez, API Docker içinde).
+
 ## Notlar
 - En çok 3 ek kök; yeni kök için `docker compose up -d api worker`.
 - Yerel `.env` (git dışı) deneme için ikinci kök olarak docs reposunu içerir; kullanıcı kendi klasörüyle değiştirir.
